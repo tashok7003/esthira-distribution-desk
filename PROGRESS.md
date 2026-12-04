@@ -12,7 +12,7 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 | Data templates `data-templates/` | Claude | Done 4 Dec |
 | WhatsApp template drafts `docs/whatsapp-templates.md` | Claude | Done 4 Dec (Ashok to approve wording) |
 | Decisions list `docs/DECISIONS.md` | Claude | Done 4 Dec (answers pending) |
-| Create the private GitHub repo and connect it to the Claude chat | Ashok | To do |
+| Create the private GitHub repo and connect it to the Claude chat | Ashok | Done 4 Dec (`tashok7003/esthira-distribution-desk`) |
 | Accounts (Supabase ×2, Cloudflare, Google Cloud, Meta, Sentry, uptime) — `docs/SETUP.md` | Ashok | To do |
 | Start Meta business verification | Ashok | To do |
 | Week-1 decisions (due 4 Dec) | Ashok | To do |
@@ -21,4 +21,5 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 **Gate to Phase 1:** both Supabase projects exist; a push shows the prototype on a Cloudflare link behind Cloudflare Access; Meta verification submitted.
 
 ## Log
+- 2026-12-04: Repo created by Ashok; first commit pushed by Claude.
 - 2026-12-04: Phase 0 started. Repo prepared locally by Claude, waiting for the GitHub repo to push to. Prototype v4.8 = the design (PRD v2.7 §26). All prototype test suites pass from the repo layout.
