@@ -24,3 +24,13 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 ## Log
 - 2026-12-04: Repo created by Ashok; first commit pushed by Claude.
 - 2026-12-04: Phase 0 started. Repo prepared locally by Claude, waiting for the GitHub repo to push to. Prototype v4.8 = the design (PRD v2.7 §26). All prototype test suites pass from the repo layout.
+
+## Account IDs (not secret; never put tokens or keys here)
+
+| What | Value |
+|---|---|
+| WhatsApp phone number ID | 1507591012435798 |
+| WhatsApp Business Account ID | (to send) |
+| Supabase staging ref | (to send) |
+| Supabase prod ref | (to send) |
+| Cloudflare Pages address | (to send) |
