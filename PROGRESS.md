@@ -14,7 +14,8 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 | Decisions list `docs/DECISIONS.md` | Claude | Done 4 Dec (answers pending) |
 | Create the private GitHub repo and connect it to the Claude chat | Ashok | Done 4 Dec (`tashok7003/esthira-distribution-desk`) |
 | Accounts (Supabase ×2, Cloudflare, Google Cloud, Meta, Sentry, uptime) — `docs/SETUP.md` | Ashok | To do |
-| Start Meta business verification | Ashok | To do |
+| Meta business verification (ESTHIRA MOBILITY PRIVATE LIMITED) | Ashok | Done 4 Dec: verification successful |
+| Meta app with WhatsApp, business phone number + display name, payment method in WhatsApp Manager | Ashok | To do |
 | Week-1 decisions (due 4 Dec) | Ashok | To do |
 | Send data templates to the team (team + catalog due 11 Dec) | Ashok | To do |
 
