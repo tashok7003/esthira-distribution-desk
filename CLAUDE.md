@@ -1,6 +1,6 @@
 # CLAUDE.md: E-Cycle Distribution Desk
 
-Read this file in full before you change anything. It describes **prototype v4.4** (matching **PRD v2.6**; v4.3 stock and payment alerts in §12a; v4.2 form system in §10e; the v3.8 upgrades are in §10a, the v3.9 standards pass in §10b, the v4.0 Apple design system in §10c and v4.1 Liquid Glass, motion and Apple accessibility settings in §10d) of an internal web tool. The tool tracks electric cycles from the factory floor to retailers' stores and back as cash. Every rule below exists in the code today and has been tested. If a request contradicts a rule, ask before you change the rule.
+Read this file in full before you change anything. It describes **prototype v4.8** (matching **PRD v2.7**, `docs/PRD_v2.7.pdf`; premium / Impeccable / taste passes in §10g-10i; accounts in §10f; v4.3 stock and payment alerts in §12a; v4.2 form system in §10e; the v3.8 upgrades are in §10a, the v3.9 standards pass in §10b, the v4.0 Apple design system in §10c and v4.1 Liquid Glass, motion and Apple accessibility settings in §10d) of an internal web tool. The tool tracks electric cycles from the factory floor to retailers' stores and back as cash. Every rule below exists in the code today and has been tested. If a request contradicts a rule, ask before you change the rule.
 
 ---
 
@@ -22,6 +22,8 @@ The prototype is a **single self-contained HTML page**: vanilla JS with in-memor
 ---
 
 ## 2. Files and build
+
+**Repo layout (since 4 Dec, `tashok7003/esthira-distribution-desk`):** `prototype/src/css/01..08-*.css` (the six-plus-two style files in load order), `prototype/src/js/*.js`, `prototype/src/head-base.html` + `shell.html` (the page shell; edit `shell.html`, never `dist/`), `prototype/build.py` (relative paths) → `prototype/dist/index.html`; tests in `tests/` (`tests/run_all.sh`; `harness.py` loads `$PROTO` or `prototype/dist/index.html`; v38-v40 compare with `tests/baseline/v3.7.html`); status in `PROGRESS.md`; setup, decisions and WhatsApp drafts in `docs/`. The tree below is the old working layout, kept for reference.
 
 ```
 proto3/
