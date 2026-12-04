@@ -1,0 +1,138 @@
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+import asyncio, sys, json, os
+sys.path.insert(0, HERE)
+from harness import *
+NEW = os.path.join(HERE, "..", "prototype", "dist", "index.html"); OLD = os.path.join(HERE, "baseline", "v3.7.html")
+res = []
+def t(name, ok, info=""): res.append((ok, name, info)); print(("PASS " if ok else "FAIL ") + name + (f"  [{info}]" if info else ""))
+
+async def fresh(pg, user, page="dashboard"):
+  await pg.evaluate(f"closeModal(); seed(); S.me='{user}'; history.replaceState(null,'','#{page}'); render(); window.scrollTo(0,0)"); await pg.wait_for_timeout(40)
+
+class K:   # keystroke-level cost, same weights as friction tests
+  def __init__(s, pg): s.pg = pg; s.c = s.k = s.sel = s.d = s.n = 0
+  async def click(s, sel, decide=False):
+    h = await s.pg.evaluate("location.hash"); l = s.pg.locator(sel).first; await l.scroll_into_view_if_needed(); await l.click(); await s.pg.wait_for_timeout(40); s.c += 1; s.d += 1 if decide else 0
+    if await s.pg.evaluate("location.hash") != h: s.n += 1; s.d += 1
+  async def fill(s, sel, text): await s.pg.locator(sel).first.click(); s.c += 1; await s.pg.locator(sel).first.fill(text); await s.pg.locator(sel).first.dispatch_event("input"); await s.pg.wait_for_timeout(30); s.k += len(text)
+  async def select(s, sel, **kw): await s.pg.select_option(sel, **kw); s.sel += 1; s.d += 1; await s.pg.wait_for_timeout(30)
+  def secs(s, read=0): return round(s.c * 1.1 + s.k * .28 + s.sel * 2.4 + s.d * 1.35 + read)
+  def row(s, read=0): return {"clicks": s.c, "keys": s.k, "selects": s.sel, "secs": s.secs(read)}
+
+async def journeys(p, path):
+  os.environ["PROTO"] = path; b, pg, errs = await page_for(p, 1280); new = path == NEW; out = {}
+  sn = await pg.evaluate("S.units.find(u=>u.status==='delivered').serial")
+  # N1 Sales Head: a store calls about a serial; open its history
+  await fresh(pg, "u2"); k = K(pg)
+  if new: await k.fill("#gq", sn[-5:]); await k.click(f"#gres [data-id='{sn}']", True)
+  else: await k.click("a[href='#inventory']"); await k.fill("#iQ", sn[-5:]); await k.click(f"[data-action=unit][data-sn='{sn}']", True)
+  ok = await pg.evaluate("document.getElementById('modal').open"); out["N1 Sales Head: open a serial's history"] = {**k.row(), "done": ok}
+  # N2 Finance: a retailer quotes an invoice number; find that delivery
+  inv = await pg.evaluate("closeModal(); S.deliveries.at(-3).invoiceNo"); dno = await pg.evaluate("S.deliveries.at(-3).no")
+  await fresh(pg, "u8"); k = K(pg)
+  if new: await k.fill("#gq", inv[-4:]); await k.click("#gres [data-kind=Delivery]", True); rows = 0
+  else: await k.click("a[href='#delivery']"); rows = await pg.evaluate("[...document.querySelectorAll('tbody tr')].findIndex(r=>r.innerText.includes(" + json.dumps(inv) + "))+1")
+  # without search, reading down the table by eye: ~1.2 s per row until it is found
+  out["N2 Finance: find a delivery by invoice no."] = {**k.row(rows * 1.2), "rows read by eye": rows}
+  # N3 Sales: act on a store past its holding period (start a store visit)
+  await fresh(pg, "u3"); k = K(pg)
+  if new:
+    await k.click(".bucket:has-text('Stores to act on') .btop [data-action=goOpen]", True)
+  else:
+    await k.click(".list li:has-text('holding period') a", True); await k.click("[data-action=visitModal]", True)
+  ok = await pg.evaluate("document.getElementById('modal').open && document.getElementById('mt').textContent.startsWith('Store visit')"); out["N3 Sales: start a visit to a store past its holding period"] = {**k.row(), "done": ok}
+  # N4 Logistics: dispatch to a retailer whose usual transport is not Porter (transport fields only)
+  info = await pg.evaluate("""(()=>{ const o = S.orders.find(o => live(o) && o.lines.some(l => resOf(l).length) && (S.deliveries.filter(d=>d.rid===o.rid).at(-1)||{transport:{mode:'Porter'}}).transport.mode !== 'Porter'); if(!o) return null; const d = S.deliveries.filter(d=>d.rid===o.rid).toSorted((a,b)=>b.dispatchDay-a.dispatchDay||b.no.localeCompare(a.no,'en',{numeric:true}))[0]; return {oid:o.id, mode:d.transport.mode, ref:d.transport.ref}; })()""")
+  if info:
+    await fresh(pg, "u7", "delivery"); k = K(pg); await k.click(f"[data-action=dispatchModal][data-id='{info['oid']}']")
+    k.c = 0   # count only the transport part
+    cur = await pg.evaluate("document.getElementById('tr-m').value")
+    if cur != info["mode"]: await k.select("#tr-m", value=info["mode"])
+    if info["mode"] == "Own vehicle" and await pg.evaluate("document.getElementById('tr-ref').value") != info["ref"]: await k.fill("#tr-ref", info["ref"])
+    elif info["mode"] not in ("Own vehicle", "Retailer pickup"): await k.fill("#tr-ref", "NEW-BOOKING-1")
+    out["N4 Logistics: transport fields, retailer's usual mode is " + info["mode"]] = k.row()
+  await b.close(); return out
+
+async def features(p):
+  os.environ["PROTO"] = NEW; b, pg, errs = await page_for(p, 1280)
+  # 1 global search
+  await fresh(pg, "u1")
+  r = await pg.evaluate("searchAll('ORD-150').map(x=>x.kind+':'+x.label)"); t("search: order number", "Order:ORD-150" in r, r)
+  sn = await pg.evaluate("S.units[5].serial"); r = await pg.evaluate(f"searchAll('{sn[-4:]}').filter(x=>x.kind==='Cycle').map(x=>x.label)"); t("search: part of a serial", sn in r)
+  r = await pg.evaluate("searchAll('mahesh').map(x=>x.label)"); t("search: retailer by owner name", "Speedway Cycles" in r)
+  inv = await pg.evaluate("S.deliveries[0].invoiceNo"); r = await pg.evaluate(f"searchAll({json.dumps(inv)}).map(x=>x.kind)"); t("search: invoice number", "Delivery" in r)
+  rc = await pg.evaluate("S.receipts[0].ref"); r = await pg.evaluate(f"searchAll({json.dumps(rc)}).map(x=>x.kind)"); t("search: receipt reference", "Receipt" in r)
+  await pg.evaluate("S.me='u6'"); r = await pg.evaluate("searchAll('speedway').map(x=>x.kind)"); t("search respects role: Assembly gets no retailer/receipt results", not any(k in r for k in ("Retailer", "Receipt")), r)
+  await pg.evaluate("S.me='u7'"); r = await pg.evaluate("searchAll('RCP').map(x=>x.kind)"); t("search respects role: Logistics gets no receipts", "Receipt" not in r)
+  await fresh(pg, "u2"); await pg.keyboard.press("/"); t("'/' focuses search", await pg.evaluate("document.activeElement.id") == "gq")
+  await pg.keyboard.type("x"); t("1 character: no results popup", await pg.evaluate("document.getElementById('gres').hidden"))
+  await pg.keyboard.type("yz9"); t("no match: helpful message", "Nothing matches" in await pg.inner_text("#gres"))
+  await pg.fill("#gq", ""); await pg.keyboard.type("speed"); await pg.keyboard.press("ArrowDown"); t("ArrowDown moves into results", await pg.evaluate("document.activeElement.classList.contains('gitem')"))
+  await pg.keyboard.press("Escape"); t("Esc closes results, focus back in box", await pg.evaluate("document.getElementById('gres').hidden && document.activeElement.id==='gq'"))
+  await pg.fill("#gq", "mahesh"); await pg.dispatch_event("#gq", "input"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(60)
+  t("Enter opens first result; retailer row highlighted", await pg.evaluate("location.hash==='#retailers' && !!document.querySelector('tr.flash')"))
+  await pg.evaluate("closeModal()"); await pg.fill("#gq", "ORD-15"); await pg.dispatch_event("#gq", "input"); await pg.click("#gres [data-kind=Order]"); t("order result opens the matching view", await pg.evaluate("document.getElementById('modal').open"))
+  t("matching view shows last change", await pg.locator("#modal .lastby").count() == 1, await pg.evaluate("(document.querySelector('#modal .lastby')||{}).textContent"))
+  # 2 buckets
+  for u in await pg.evaluate("S.users.map(u=>u.id)"):
+    await fresh(pg, u); n = await pg.evaluate("actionItems().length"); shown = await pg.evaluate("[...document.querySelectorAll('.bucket .count')].reduce((a,e)=>a+ +e.textContent,0)")
+    em = await pg.locator(".empty").count()
+    t(f"Today buckets hold every item ({u})", shown == n and (n > 0 or em == 1), f"{n} items, {await pg.locator('.bucket').count()} buckets")
+  await fresh(pg, "u1"); sev = await pg.evaluate("[...document.querySelectorAll('.bucket')].map(b=>+b.className.match(/sev(\\d)/)[1])"); t("most urgent bucket first", sev == sorted(sev), sev)
+  t("nav says Today", await pg.evaluate("document.querySelector('#nav a[href=\"#dashboard\"]').textContent.startsWith('Today')"))
+  t("inbox comes before the KPI tiles", await pg.evaluate("document.querySelector('.buckets, .empty').compareDocumentPosition(document.querySelector('.lifecycle')) & 4") > 0)
+  # 3 transport memory
+  oid = await pg.evaluate("S.orders.find(o => live(o) && o.lines.some(l => resOf(l).length)).id")
+  await fresh(pg, "u7", "delivery"); await pg.click(f"[data-action=dispatchModal][data-id='{oid}']")
+  want = await pg.evaluate(f"(lastTransport(O('{oid}').rid)||{{mode:'Porter'}}).mode"); got = await pg.evaluate("document.getElementById('tr-m').value")
+  lab = await pg.evaluate("document.getElementById('tr-refl').textContent")
+  t("dispatch pre-fills the retailer's last transport mode", want == got, f"{got}; label '{lab}'")
+  t("booking ID is not carried over (new trip, new booking)", got == "Own vehicle" or await pg.evaluate("document.getElementById('tr-ref').value") == "")
+  t("transport cost is not pre-filled (actual fare each time)", got == "Retailer pickup" or await pg.evaluate("document.getElementById('tr-c').value") == "")
+  # 4 next step past holding period
+  await fresh(pg, "u3", "aging"); over = await pg.evaluate("S.retailers.filter(r=>inScope(r.id)&&heldAt(r.id).some(overHold)).length")
+  t("next-step bar on every store past its holding period", await pg.locator(".nextstep").count() == over and over > 0, f"{over} stores")
+  href = await pg.get_attribute(".nextstep a[href^='https://wa.me/']", "href"); t("WhatsApp link has number and message", href and "text=" in href and href.split("/")[3][:2] == "91")
+  await pg.click(".nextstep [data-action=copyMsg]"); await pg.wait_for_timeout(80); t("Copy message gives feedback", await pg.locator("#toasts .toast").count() > 0)
+  await pg.click(".nextstep [data-action=visitModal]"); t("Store visit opens from the next-step bar", await pg.evaluate("document.getElementById('mt').textContent.startsWith('Store visit')"))
+  await fresh(pg, "u3", "aging"); await pg.evaluate("S.scopeAll=true; render()")
+  other = await pg.evaluate("[...document.querySelectorAll('.nextstep')].filter(n=>!n.closest('.card').querySelector('h2').textContent || S.retailers.find(r=>r.name===n.closest('.card').querySelector('h2').textContent).sales!=='u3').map(n=>n.querySelectorAll('[data-action=visitModal]').length)")
+  t("salesperson viewing another's store: no Store visit button", all(x == 0 for x in other) and len(other) > 0, other)
+  # 5 calmer status
+  bad = []
+  for u in ["u1", "u2", "u3"]:
+    for page in ["dashboard", "demand", "inventory", "delivery", "aging"]:
+      await fresh(pg, u, page); txt = await pg.evaluate("[...document.querySelectorAll('.pill')].map(e=>e.textContent).join('|')")
+      if "other colour" in txt.lower(): bad.append(page)
+  t("no composite 'other colour' pills left", not bad, bad)
+  await fresh(pg, "u2", "demand"); t("other-colour chips still clickable", await pg.locator("button.ichip").count() > 0, await pg.locator("button.ichip").count())
+  lid = await pg.evaluate("linesOf(live).find(l=>/other colour/i.test(lineState(l))).oid"); await pg.evaluate(f"MOD.mapping('{lid}')")
+  t("matching view: main state + detail line", await pg.locator("#modal .pdetail").count() > 0)
+  # 6 last change on rows
+  await fresh(pg, "u1", "delivery"); t("deliveries show last change", await pg.locator("tbody .lastby").count() > 0)
+  await fresh(pg, "u1", "retailers"); t("retailers show last change", await pg.locator("tbody .lastby").count() > 0)
+  # 7 sale preview
+  rid = await pg.evaluate("S.retailers.find(r=>r.sales==='u3'&&heldAt(r.id).length).id"); await fresh(pg, "u3", "aging"); await pg.evaluate(f"MOD.sale('{rid}')")
+  await pg.locator("[data-sold]").first.check(); txt = await pg.inner_text("#sl-cnt"); t("sale preview: amount + due date", "payment due" in txt and "₹" in txt, txt)
+  await pg.select_option("#sl-d", value="-25"); txt = await pg.inner_text("#sl-cnt"); terms = await pg.evaluate(f"Rt('{rid}').terms")
+  t("back-dated sale warns it is already late", ("late" in txt) == (25 > terms), txt)
+  # 8 offline
+  await fresh(pg, "u7"); await pg.context.set_offline(True); await pg.wait_for_timeout(80); t("offline banner shows", await pg.is_visible("#offline"))
+  await pg.context.set_offline(False); await pg.wait_for_timeout(80); t("banner hides when back online", not await pg.is_visible("#offline"))
+  # phone width
+  await pg.set_viewport_size({"width": 390, "height": 800}); await fresh(pg, "u3")
+  t("390 px: no sideways scroll on Today", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+  await pg.fill("#gq", "ORD"); await pg.dispatch_event("#gq", "input"); h = await pg.evaluate("Math.min(...[...document.querySelectorAll('.gitem')].map(e=>e.getBoundingClientRect().height))")
+  t("390 px: search results 44 px tall", h >= 44, h)
+  t("no JS errors", not errs, errs[:3]); await b.close()
+
+async def main():
+  async with async_playwright() as p:
+    await features(p)
+    old = await journeys(p, OLD); new = await journeys(p, NEW)
+    print("\nJOURNEYS (v3.7 -> v3.8)")
+    for k in new: print(f"{k}\n   v3.7 {old.get(k)}\n   v3.8 {new[k]}")
+    json.dump({"old": old, "new": new, "tests": [(a, b2, str(c)) for a, b2, c in res]}, open(os.path.join(HERE, "v38_out.json"), "w"), indent=1)
+    print(f"\n{sum(1 for r in res if r[0])}/{len(res)} passed")
+asyncio.run(main())

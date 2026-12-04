@@ -1,0 +1,24 @@
+# Progress
+
+Read this first in every new session, then `CLAUDE.md`, then `docs/PRD_v2.7.pdf` (only the sections the task needs).
+Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" doc. Go-live: **Mon 15 Feb 2027**.
+
+## Now: Phase 0 · Setup and decisions (30 Nov - 6 Dec)
+
+| Item | Owner | Status |
+|---|---|---|
+| Repo laid out (prototype source + build, tests, PRD, CLAUDE.md, this file) | Claude | Done 4 Dec |
+| Setup checklist `docs/SETUP.md` | Claude | Done 4 Dec |
+| Data templates `data-templates/` | Claude | Done 4 Dec |
+| WhatsApp template drafts `docs/whatsapp-templates.md` | Claude | Done 4 Dec (Ashok to approve wording) |
+| Decisions list `docs/DECISIONS.md` | Claude | Done 4 Dec (answers pending) |
+| Create the private GitHub repo and connect it to the Claude chat | Ashok | To do |
+| Accounts (Supabase ×2, Cloudflare, Google Cloud, Meta, Sentry, uptime) — `docs/SETUP.md` | Ashok | To do |
+| Start Meta business verification | Ashok | To do |
+| Week-1 decisions (due 4 Dec) | Ashok | To do |
+| Send data templates to the team (team + catalog due 11 Dec) | Ashok | To do |
+
+**Gate to Phase 1:** both Supabase projects exist; a push shows the prototype on a Cloudflare link behind Cloudflare Access; Meta verification submitted.
+
+## Log
+- 2026-12-04: Phase 0 started. Repo prepared locally by Claude, waiting for the GitHub repo to push to. Prototype v4.8 = the design (PRD v2.7 §26). All prototype test suites pass from the repo layout.

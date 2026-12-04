@@ -1,0 +1,44 @@
+/* ======================================================================
+   v4.6 taste pass (Leonxlnx/taste-skill 2.5, the rules that fit an internal app:
+   references/system.md Type, Colour, Radius and buttons, Cards, Forms, Access, Head;
+   references/motion.md Tokens, The hover layer, Reduced motion). Loaded last.
+   ====================================================================== */
+:root:not([data-theme="none"]){
+  /* No curve passes its mark: no bounce, no overshoot (the v4.1 springs overshot by 1-9%) */
+  --spring:cubic-bezier(.22,1,.36,1);        /* an entrance settling: sheets, popovers, toasts, pages */
+  --spring-lively:cubic-bezier(.2,.8,.2,1);  /* every UI step */
+  --ease-ui:cubic-bezier(.2,.8,.2,1);
+  /* Never violet: "other colour" was Apple purple (hue 280); turned to rose (hue ~345) */
+  --alt:light-dark(#B42A5C,#FF8FB3); --alt-soft:light-dark(#FBE7EE,#45222F);
+}
+/* Buttons: hover steps 1px up and 14% toward the ink; press sinks 1px and scales .985.
+   150ms in, 120ms out, 90ms press; fine pointer only (a tap still gets the press tone). */
+.btn{transition:background-color .12s var(--ease-ui),color .12s var(--ease-ui),translate .12s var(--ease-ui),scale .12s var(--ease-ui)}
+.btn:active{transform:none}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover:not(:disabled){translate:0 -1px;transition-duration:.15s;background-color:color-mix(in srgb,var(--fill2) 86%,var(--ink))}
+  .btn.primary:hover:not(:disabled){background-color:color-mix(in srgb,var(--accent-fill) 86%,var(--ink))}
+  .btn.danger:hover:not(:disabled){background-color:var(--bad-soft)}
+  .btn:active:not(:disabled){translate:0 1px;scale:.985;transition-duration:.09s}
+}
+@media (hover:none){ .btn:active:not(:disabled){scale:1;background-color:color-mix(in srgb,var(--fill2) 80%,var(--ink))} .btn.primary:active:not(:disabled){background-color:color-mix(in srgb,var(--accent-fill) 80%,var(--ink))} }
+@media (prefers-reduced-motion:reduce){ .btn:hover,.btn:active{translate:none!important;scale:none!important} }
+/* Focus shows at once, never animates */
+:focus-visible{transition:none!important}
+/* Field focus: the action border and a 3px soft ring */
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accent-fill);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-fill) 30%,transparent)}
+/* Sentence case everywhere: no tracked capitals */
+.gk{text-transform:none;letter-spacing:0;font-weight:600}
+/* Never text in a box in a box: the WhatsApp message preview reads as quoted text, not a third box */
+.msgtext{background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:6px 0 0;color:var(--ink)}
+/* Errors under their fields */
+.ferr{color:var(--bad);font-size:13px;margin:6px 0 0;font-weight:600}
+[aria-invalid="true"]{border-color:var(--bad)!important}
+[aria-invalid="true"]:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 30%,transparent)}
+/* Nothing under 13px (two shorthand font rules the size map can't see) */
+.brand small{font-size:13px}
+.gkbd{font-size:13px}
+.wa-h{text-transform:none;letter-spacing:0;font-size:13px}
+/* the 13px floor widened tables a little: cells keep 8px sides (an 8-step), so a 1280 screen never scrolls sideways */
+#view td,#view th,dialog td,dialog th{padding-left:8px;padding-right:8px}
+.lastby{white-space:normal;overflow-wrap:anywhere}

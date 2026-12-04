@@ -1,0 +1,15 @@
+# secrets never go in the repo
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+supabase/.temp/
+# local / generated
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+tests/*_out.json
+tests/laws_*.json
+/tmp/

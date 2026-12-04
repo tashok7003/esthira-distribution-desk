@@ -1,0 +1,215 @@
+/* ======================================================================
+   v4.0 Apple design system layer (Human Interface Guidelines).
+   Loaded last; overrides tokens and components of the earlier style files.
+   Colours: Apple system colours in their increased-contrast variants so all
+   text stays at WCAG AA (checked); fills use #0071E3 with white text (4.7:1).
+   ====================================================================== */
+/* same specificity as the older files' dark-mode selectors (0,2,0), and later, so these tokens win in both modes */
+:root:not([data-theme="none"]){
+  color-scheme:light dark;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --body:var(--font);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  /* each colour once: light-dark(light value, dark value); checked for WCAG AA in both */
+  --bg:light-dark(#F2F2F7,#000000); --surface:light-dark(#FFFFFF,#1C1C1E); --surface2:light-dark(#F7F7FA,#2C2C2E);
+  --ink:light-dark(#1D1D1F,#F5F5F7); --muted:light-dark(#636366,#98989D); --line:light-dark(#D8D8DC,#38383A); --sep:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.6));
+  --fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24)); --fill2:light-dark(rgba(118,118,128,.20),rgba(118,118,128,.32));
+  --input:#8E8E93;
+  --accent:light-dark(#0066CC,#409CFF); --accent-fill:#0071E3; --accent-ink:#FFFFFF; --accent-soft:light-dark(#E0EDF9,#223346);
+  --good:light-dark(#1B7A35,#32D74B); --good-soft:light-dark(#E4EFE7,#203E26);
+  --warn:light-dark(#A04A00,#FFB340); --warn-soft:light-dark(#F4E9E0,#453724);
+  --bad:light-dark(#C8001A,#FF6961); --bad-soft:light-dark(#F8E0E4,#452A2A);
+  --transit:light-dark(#4644C2,#A5A3FF); --alt:light-dark(#8944AB,#DA8FFF); --alt-soft:light-dark(#F1E6F6,#3B2B45);
+  --material:light-dark(rgba(246,246,248,.78),rgba(30,30,32,.78)); --material-line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));
+  --shadow-1:light-dark(0 0 0 .5px rgba(0,0,0,.05),0 0 0 .5px rgba(255,255,255,.06));
+  --shadow-sheet:0 24px 64px rgba(0,0,0,.3),0 0 0 .5px rgba(127,127,127,.2);
+  --r-s:7px; --r:10px; --r-l:14px;
+}
+:root[data-theme="light"]{color-scheme:light!important}
+:root[data-theme="dark"]{color-scheme:dark!important}
+
+/* ---------- type: SF-style system font, tighter display tracking ---------- */
+body{font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased;letter-spacing:-.005em;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.015em}
+#pageTitle{font-size:30px;font-weight:700;letter-spacing:-.022em;line-height:1.15}
+.topbar .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.card h2{font-size:17px;font-weight:600}
+h2.sect{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.015em;margin:24px 4px 10px}
+.uid,code,kbd{font-family:var(--mono)}
+
+/* ---------- sidebar (source list) ---------- */
+.app{grid-template-columns:248px 1fr}
+nav.side{background:var(--material);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-right:.5px solid var(--material-line);padding:18px 10px;gap:2px}
+.brand{font:700 15px/1.25 var(--display);letter-spacing:-.01em;padding:4px 10px 16px}
+.brand small{font:400 12px/1.4 var(--font);color:var(--muted);margin-top:2px}
+nav.side a{gap:10px;justify-content:flex-start;padding:6px 10px;min-block-size:32px;border-radius:var(--r-s);color:var(--ink);font-weight:400;font-size:14px}
+nav.side a .ico{flex:none;width:20px;height:20px;color:var(--accent)}
+nav.side a .lbl{flex:1}
+nav.side a:hover{background:var(--fill)}
+nav.side a.on{background:var(--fill2);color:var(--ink);font-weight:600}
+nav.side .count{background:none;color:var(--muted);font-size:13px;padding:0;font-variant-numeric:tabular-nums}
+nav.side .count.hot,.count.hot{background:var(--bad);color:#fff;border-radius:999px;padding:0 6px;min-width:18px;text-align:center;font-weight:600;font-size:12px}
+.side .foot{font-size:12px;line-height:1.4}
+.moretab{display:none}
+
+/* ---------- toolbar ---------- */
+main{padding:24px 32px 64px}
+.topbar{align-items:flex-end;margin-bottom:20px;gap:14px 20px}
+.topbar .who{gap:8px}
+.topbar .who label{font-size:13px;color:var(--muted)}
+
+/* ---------- controls: fields ---------- */
+input,select,textarea{border-radius:var(--r-s);background:var(--surface);color:var(--ink);padding:6px 10px;min-block-size:32px;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent-fill)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-fill) 35%,transparent)}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1.5 5 5 1.5 8.5 5M1.5 9 5 12.5 8.5 9' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+input[type=search]{border-radius:var(--r)}
+#gq{background:var(--fill);border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--input)}
+#gq:focus{background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-fill) 35%,transparent),inset 0 0 0 1px var(--accent-fill)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent-fill)}
+label{color:var(--ink)}
+.form label,dialog label{font-size:13px;font-weight:600}
+
+/* ---------- controls: buttons (filled / tinted gray / plain) ---------- */
+.btn{border:0;background:var(--fill);color:var(--accent);border-radius:var(--r-s);padding:6px 14px;font-weight:600;font-size:14px;min-block-size:32px;box-shadow:none;transition:background-color .12s,transform .08s}
+.btn:hover{background:var(--fill2)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent-fill);color:#fff}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent-fill) 88%,#000)}
+.btn.small{font-size:13px;padding:4px 12px;min-block-size:28px;border-radius:var(--r-s)}
+.btn.danger,td .btn.danger,td.act .btn.danger{background:var(--fill);color:var(--ink);border:0}
+.btn.danger:hover,.btn.danger:focus-visible,td .btn.danger:hover,td .btn.danger:focus-visible{color:var(--bad);background:var(--bad-soft);border:0}
+.btn[disabled],.btn:disabled{opacity:.45}
+.linkbtn{color:var(--accent);font-weight:500;text-decoration:none}
+.linkbtn:hover{text-decoration:underline}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent-fill) 60%,transparent);outline-offset:2px;border-radius:var(--r-s)}
+
+/* ---------- inset grouped cards ---------- */
+.card{background:var(--surface);border:0;border-radius:var(--r-l);padding:18px 20px;box-shadow:var(--shadow-1)}
+.card .hint,.hint{color:var(--muted);font-size:13px}
+.guide{background:var(--surface);border:0!important;border-radius:var(--r-l);box-shadow:var(--shadow-1)}
+.guide summary{color:var(--accent);font-weight:600}
+.kpi{background:var(--surface);border:0;border-radius:var(--r-l);box-shadow:var(--shadow-1)}
+.kpi .label{color:var(--muted);font-size:13px;font-weight:500}
+.kpi .value{font-family:var(--display);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lifecycle .step{background:var(--surface);border:0;border-radius:var(--r-l);box-shadow:var(--shadow-1)}
+
+/* ---------- tables as lists: hairline separators, no grid, Title Case headers ---------- */
+table{font-size:14px}
+th{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted);border-bottom:.5px solid var(--sep);padding:8px 10px}
+td{border-bottom:.5px solid var(--sep);padding:10px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--fill) 45%,transparent)}
+td.n,th.n{font-variant-numeric:tabular-nums}
+tr.flash td{background:var(--accent-soft)!important}
+
+/* ---------- badges (pills) and colour chips ---------- */
+.pill{border-radius:6px;font-size:12px;font-weight:600;padding:2px 8px;letter-spacing:0}
+.pill.neutral,.pill.mute{background:var(--fill);color:var(--muted)}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+.ichip{border-radius:var(--r-s);border:.5px solid var(--sep);background:var(--surface2)}
+.qchip{border-radius:999px;border:0;background:var(--fill);color:var(--ink);font-weight:500}
+.qchip.on{background:var(--accent-fill);color:#fff}
+.qchip.on .qn,.qchip.on b{color:#fff}
+.dfilters{background:var(--surface2);border:0;border-radius:var(--r)}
+
+/* ---------- Today: buckets as one inset grouped list ---------- */
+.buckets{gap:0;border-radius:var(--r);overflow:hidden;background:var(--surface2)}
+.bucket,.bucket.sev0,.bucket.sev1,.bucket.sev2{border:0;border-radius:0;border-bottom:.5px solid var(--sep);background:transparent;padding:12px 14px}
+.bucket:last-child{border-bottom:0}
+.bhead h3{font-size:15px;font-weight:600}
+.bhead .count{background:var(--fill);color:var(--muted);border-radius:999px;font-weight:600}
+.bucket.sev0 .bhead .count{background:var(--bad);color:#fff}
+.empty{border:0;background:var(--surface2);border-radius:var(--r)}
+
+/* ---------- callouts (no coloured side rules) ---------- */
+.note,.note.warn,.note.bad,.note.good,.nextstep,.offline{border:0!important;border-radius:var(--r)}
+.nextstep,.offline{background:var(--bad-soft)}
+.msgtext{background:var(--surface);border:0;border-radius:var(--r);box-shadow:var(--shadow-1)}
+
+/* ---------- sheets (dialogs), popovers, toasts ---------- */
+dialog.modal{border:0;border-radius:var(--r-l);box-shadow:var(--shadow-sheet);padding:22px 24px;background:var(--surface)}
+dialog.modal h1{font:700 20px/1.25 var(--display);letter-spacing:-.015em}
+dialog::backdrop{background:rgba(0,0,0,.28)}
+dialog.modal .foot{background:var(--surface);border-top:.5px solid var(--sep)}
+dialog fieldset{border:0;background:var(--surface2);border-radius:var(--r);padding:12px 14px}
+dialog fieldset legend{font-weight:600;padding:0}
+@media (prefers-reduced-motion: no-preference){
+  dialog.modal[open]{animation:sheet-in .22s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sheet-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+}
+.gres{background:var(--material);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:0;border-radius:var(--r);box-shadow:var(--shadow-sheet);padding:6px}
+.gitem{border-radius:var(--r-s)}
+.gitem:hover,.gitem:focus-visible{background:var(--accent-fill);color:#fff}
+.gitem:hover .muted,.gitem:focus-visible .muted,.gitem:hover .gk,.gitem:focus-visible .gk{color:rgba(255,255,255,.85)}
+.toast{background:var(--material);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:0!important;border-radius:var(--r-l);box-shadow:var(--shadow-sheet);color:var(--ink)}
+.copy .tip{background:var(--ink);color:var(--surface);border-radius:var(--r-s)}
+.moresheet{display:none}
+
+/* ---------- phone / touch: iOS tab bar, large title, bottom sheets ---------- */
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  main{padding:12px 16px calc(84px + env(safe-area-inset-bottom))}
+  #pageTitle{font-size:30px}
+  nav.side{position:fixed;inset:auto 0 0 0;top:auto;z-index:40;height:auto;flex-direction:row;flex-wrap:nowrap;justify-content:space-around;align-items:stretch;gap:0;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:.5px solid var(--material-line);border-bottom:0}
+  nav.side .brand,nav.side .foot{display:none}
+  nav.side a:not(.tab){display:none}
+  nav.side a.tab,nav.side .moretab{order:var(--tab,9);position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-block-size:52px;padding:4px 2px;border-radius:var(--r-s);background:none;color:var(--muted);font-size:12px;font-weight:500;border:0;cursor:pointer}
+  nav.side a.tab .ico,nav.side .moretab .ico{width:24px;height:24px;color:currentColor}
+  nav.side a.tab .lbl,nav.side .moretab .lbl{flex:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  nav.side a.tab.on,nav.side .moretab.on{color:var(--accent);background:none;font-weight:600}
+  nav.side a.tab:hover{background:none}
+  nav.side a.tab .count{position:absolute;top:2px;left:calc(50% + 6px);background:var(--fill2);color:var(--ink);border-radius:999px;padding:0 5px;font-size:12px;line-height:17px;min-width:17px}
+  nav.side a.tab .count.hot{background:var(--bad);color:#fff}
+  .moresheet:popover-open{display:block;position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-height:80dvh;overflow:auto;border:0;border-radius:var(--r-l) var(--r-l) 0 0;
+    background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sheet);padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+  .moresheet::backdrop{background:rgba(0,0,0,.28)}
+  .moresheet .grab{display:block;width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:2px auto 10px}
+  .moresheet h2{font:700 20px/1.3 var(--display);margin:0 4px 8px}
+  .moresheet a{display:flex;align-items:center;gap:12px;min-block-size:48px;padding:0 6px;color:var(--ink);text-decoration:none;border-bottom:.5px solid var(--sep);font-size:17px}
+  .moresheet a .ico{width:24px;height:24px;color:var(--accent)} .moresheet a .lbl{flex:1}
+  .moresheet a.on{font-weight:600}
+  .moresheet .count{color:var(--muted)}
+  .moresheet .foot{font-size:13px;color:var(--muted);padding:12px 6px 0}
+  @media (prefers-reduced-motion: no-preference){ .moresheet:popover-open{animation:up .25s cubic-bezier(.2,.8,.2,1)} @keyframes up{from{transform:translateY(100%)}to{transform:none}} }
+  dialog.modal{margin:auto 0 0;width:100%;max-width:100%;max-height:92dvh;border-radius:var(--r-l) var(--r-l) 0 0;padding:10px 16px 16px}
+  dialog.modal::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 10px}
+  @media (prefers-reduced-motion: no-preference){ dialog.modal[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)} }
+  #toasts{inset:auto 12px calc(78px + env(safe-area-inset-bottom)) 12px;width:auto}
+  input,select,textarea{font-size:17px}   /* 16px+ stops iOS zooming into fields */
+  .card{border-radius:var(--r-l);padding:16px}
+}
+/* v4.0 fixes after screenshots */
+#gq{padding-right:72px}
+#pageTitle:focus,#view:focus{outline:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1.5 5 5 1.5 8.5 5M1.5 9 5 12.5 8.5 9' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;padding-right:28px!important}
+.moretab .count{position:absolute;top:6px;left:calc(50% + 9px);width:8px;height:8px;padding:0;border-radius:50%;background:var(--bad);font-size:0;color:transparent;overflow:hidden}
+@media (max-width:820px){
+  .gkbd{display:none} #gq{padding-right:12px}
+  .topbar{align-items:stretch}
+  .topbar .who{width:100%} .topbar .who select{flex:1;max-width:none}
+}
+/* keep the v3.9 targets: 44 px on phones and touch screens */
+@media (max-width:820px),(pointer:coarse){ .btn,.btn.small,.qchip{min-block-size:44px} }
+/* list rows: Apple spacing without pushing wide tables sideways */
+td{padding:10px 8px} th{padding:8px}
+table.orders td.act{min-width:0}
+@media (max-width:820px),(pointer:coarse){ select,input:not([type=checkbox]):not([type=radio]){min-block-size:44px} }
+/* inside tinted callouts, secondary buttons sit on the card colour so their blue text keeps 4.5:1 */
+.nextstep .btn:not(.primary),.offline .btn:not(.primary),.note .btn:not(.primary){background:var(--surface)}
+.nextstep .btn:not(.primary):hover{background:var(--surface2)}
+.nextstep .msgprev summary{color:var(--ink);font-weight:600}
+/* notification-style badges: one fixed red with white digits in both modes (6:1) */
+:root{--badge:#C8001A}
+.bucket.sev0 .bhead .count,nav.side .count.hot,.count.hot,nav.side a.tab .count.hot,.moretab .count{background:var(--badge);color:#fff}
+.moretab .count{color:transparent}
+@media (max-width:820px){
+  .topbar .who{flex-wrap:nowrap;min-width:0}
+  .topbar .who select{min-width:0;width:0;flex:1 1 auto}
+  .topbar > *{min-width:0}
+  .topbar .who label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}

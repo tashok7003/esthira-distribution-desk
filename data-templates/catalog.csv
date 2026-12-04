@@ -1,0 +1,4 @@
+model,serial_prefix,price_inr,colour,gear,speed,motor
+E-City,EVC,32000,Matte Black,With Gear,7-Speed,Multi-Speed
+E-City,EVC,32000,Grey,Without Gear,N/A,Single-Speed
+E-Cargo,EVK,55000,Green,Without Gear,N/A,Multi-Speed

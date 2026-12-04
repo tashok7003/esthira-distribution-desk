@@ -1,0 +1,81 @@
+/* ======================================================================
+   v4.7 Impeccable polish (pbakaus/impeccable 4.13, Operate mode: refinement that keeps
+   the Apple world). Loaded last. reference/operate.md + craft-floor.md + polish.md.
+   ====================================================================== */
+/* Drawn icons inside buttons and labels (they replaced +, ⋯ and ↑ → ↓ glyphs) */
+.btn .ico{flex:none;width:18px;height:18px}
+.btn.small .ico{width:16px;height:16px}
+.btn[aria-label^="More actions"]{padding-inline:8px;min-inline-size:32px}
+span[role="img"] > .ico{width:16px;height:16px;vertical-align:-3px;color:var(--muted)}
+/* The "▸" glyph on match chips becomes a drawn chevron */
+button.ichip::after{content:"";inline-size:10px;block-size:10px;display:inline-block;margin-inline-start:4px;background:currentColor;color:var(--alt);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (forced-colors:active){ button.ichip::after{background:ButtonText} }
+/* Secondary text on a coloured callout is tinted from that hue, never grey */
+.nextstep :is(.muted,.small,b):not(.btn),
+.note.bad :is(.muted):not(.btn){color:light-dark(color-mix(in srgb,#1D1D1F 84%,#C8001A),color-mix(in srgb,#F5F5F7 84%,#FF6961))}
+.note.warn :is(.muted):not(.btn){color:light-dark(color-mix(in srgb,#1D1D1F 84%,#A04A00),color-mix(in srgb,#F5F5F7 84%,#FFB340))}
+.note.good :is(.muted):not(.btn){color:light-dark(color-mix(in srgb,#1D1D1F 84%,#1B7A35),color-mix(in srgb,#F5F5F7 84%,#32D74B))}
+/* Browser surfaces carry the design: selection, caret, scrollbars, native checkboxes */
+::selection{background:color-mix(in srgb,var(--accent-fill) 24%,transparent);color:inherit}
+input,textarea,[contenteditable]{caret-color:var(--accent-fill)}
+:root{scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent;accent-color:var(--accent-fill)}
+/* Operate motion: 150-250 ms, conveying state only. Pages, sheets, popovers and toasts were 350-500 ms */
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-new(page){animation-duration:.24s}
+  ::view-transition-new(pagetitle){animation-duration:.2s}
+}
+dialog.modal[open]{transition-duration:.24s}
+.gres:popover-open{transition-duration:.2s}
+.toast{transition:opacity .2s,transform .24s var(--spring)}
+
+/* ======================================================================
+   v4.8 premium pass (Impeccable Operate: precision and restraint inside the Apple world).
+   Typeset: one family, tuned roles, tabular figures. Layout: two-column work areas, 4/8 rhythm,
+   more space above a heading than below. Depth: rim + soft two-layer shadow only to separate planes.
+   ====================================================================== */
+:root:not([data-theme="none"]){
+  --shadow-card:0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08)),0 1px 2px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.3)),0 6px 20px light-dark(rgba(16,24,40,.05),rgba(0,0,0,.25));
+  --nav-on:light-dark(color-mix(in srgb,#0071E3 11%,#fff),color-mix(in srgb,#409CFF 22%,#1C1C1E));
+}
+/* Work areas: two real columns on desktop (was auto-fit, which made 3 thin columns at 1440) */
+@media (min-width:51.26em){ .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.grid{gap:16px}
+.grid.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+/* Large title and its date line */
+#pageTitle{letter-spacing:-.025em;line-height:1.1}
+#sub{font-weight:500;letter-spacing:.005em;margin-top:2px}
+/* Cards: one plane, a hairline rim and a soft lift; roomier inside */
+.card,.kpi,.lifecycle .step{box-shadow:var(--shadow-card)}
+.card{padding:20px 24px 22px}
+.card > h2:first-child,.card > .cardhead h2{font-size:17px;font-weight:600;letter-spacing:-.012em;margin:0}
+.card > h2 + .hint,.card > h2 + p.small{margin:4px 0 16px}
+h2.sect{margin:32px 4px 12px}
+/* Figures: Apple-Stocks precision */
+.kpi{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;min-block-size:0}
+.kpi .value{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.kpi .foot{font-size:13px;line-height:1.4}
+.lifecycle{gap:12px}
+.lifecycle .step{padding:14px 16px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.lifecycle .step b{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+td.n,th.n,.value,.count,.lifecycle b{font-variant-numeric:tabular-nums}
+/* Tables: calm rows, a quiet hover, nothing breaks inside a model name */
+tbody tr{transition:background-color .12s var(--ease-ui)}
+@media (hover:hover){ #view tbody tr:hover > td{background:light-dark(rgba(0,0,0,.022),rgba(255,255,255,.035))} }
+#view td{vertical-align:middle}
+th{letter-spacing:0}
+/* Sidebar: the current screen reads as selected, not as greyed out */
+nav.side a.on{background:var(--nav-on);color:var(--ink)}
+nav.side a.on .ico{color:var(--accent)}
+nav.side a .count{font-variant-numeric:tabular-nums}
+@media (max-width:51.25em){ nav.side a.on,nav.side a.tab.on{background:none} }
+/* Today: job rows breathe; the count chip sits on the title line */
+.bucket h3,.bucket .bt{font-size:15px;font-weight:600;letter-spacing:-.005em}
+@media (prefers-reduced-motion:reduce){ tbody tr{transition:none} }
+/* Collapsed title bar: a proper 52px bar (was a 32px strip fading into content) with a hairline */
+.edgebar > div{height:76px;-webkit-mask-image:none;mask-image:none;box-shadow:0 .5px 0 light-dark(rgba(0,0,0,.1),rgba(255,255,255,.1))}
+@media (max-width:51.25em){ .edgebar > div{height:64px} }
+/* Lifecycle tiles: a long state name wraps inside its tile instead of spilling out */
+.lifecycle .step .pill{white-space:normal;max-inline-size:100%;text-align:start}
+@media (max-width:51.25em){ .card{padding:16px} .kpi{padding:14px 16px 16px} .kpi .value{font-size:26px} }
