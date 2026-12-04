@@ -29,6 +29,7 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 
 | What | Value |
 |---|---|
+| Meta app ID | 1398093331178702 |
 | WhatsApp phone number ID | 1507591012435798 |
 | WhatsApp Business Account ID | (to send) |
 | Supabase staging ref | (to send) |
