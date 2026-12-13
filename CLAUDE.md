@@ -997,6 +997,15 @@ Run, from `tests/`: `python3 smoke.py && python3 regress.py && python3 edge.py &
 
 ---
 
+## 18a. The real app (Phase 1 onward)
+
+- **Database:** `supabase/migrations/*.sql` (tables in `public`, helpers in `app`; row-level security; every change through a `security definer` function that starts with `app.guard('<perm>')` and fails with the prototype's sentence). Rules for new migrations: `db/README.md`. Tests: `db/test/test_phase1.py` (92, real Postgres).
+- **App:** `python3 prototype/build.py --live` → `app/dist/index.html` (+ `prototype.html` beside it). Same screens and CSS; `app/src/live.js` replaces seed data and OPS with Supabase (load() maps tables to the `S` shape; each OPS = one RPC, then load()). `core.js` BASE becomes today (IST) in the live build. Actions not connected yet return a "not connected yet" sentence; they must never change only the browser's copy. `ok()` in modals.js accepts a Promise.
+- **Environments:** staging `pkluzbafskzkkbefapyg`, production `bsjjvmqhvkwhuvzmxbjd` (Mumbai). live.js picks production only on the hosts in `LIVE.prodHosts`. Publishable keys go in `LIVE.envs` (public by design); never the service key.
+- **CI:** `.github/workflows/database.yml` (tests; migrations to staging from main / phase-* branches, production by hand with approval), `backup.yml` (nightly encrypted dump to R2, monthly test restore), `heartbeat.yml` (Cloudflare Worker in `workers/heartbeat`).
+- **End-to-end test:** `tests/live1.py` runs the real app against local Postgres through `tests/live_server.py` (a small stand-in for Supabase's REST API); 30 checks. `tests/run_all.sh` runs it and the database tests after the prototype suites.
+- Fixed while wiring: `parseIntIn` accepted only 6 digits, so a credit limit of ₹10 L or more was refused in the retailer form (now 9 digits; ranges still checked).
+
 ## 19. Known gaps, open questions, out of scope
 
 **Open questions for Ashok** (PRD v2.7 §27):

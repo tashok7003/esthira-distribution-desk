@@ -8,6 +8,8 @@ const rcpt = (o = {}) => OPS.recordReceipt({rid:"r1", amount:1000, tds:0, discou
 [["0", 0], ["0.01", .01], ["0.001", NaN], ["999999999", 999999999], ["1000000000", NaN], ["-5", NaN], ["1,00,000", 100000], [" 500 ", 500], ["₹500", NaN], ["5e3", NaN], ["", NaN], ["12.", NaN], [".5", NaN], ["٥٠٠", NaN]]
   .forEach(([v, want]) => { const g = parseMoney(v); E("Parsing", "P-money", `money "${v}" → ${want}`, Number.isNaN(want) ? Number.isNaN(g) : g === want, g); });
 [["0", 1, NaN], ["1", 1, 1], ["500", 1, 500], ["501", 1, NaN], ["07", 7, 7], ["3.0", 3, NaN], ["+3", 3, NaN]].forEach(([v, , want]) => { const g = parseIntIn(v, 1, 500); E("Parsing", "P-qty", `qty "${v}" (1-500) → ${want}`, Number.isNaN(want) ? Number.isNaN(g) : g === want, g); });
+E("Parsing", "P-int", "credit limit ₹12,00,000 typed as 1200000 is accepted (was refused: 6-digit cap)", parseIntIn("1200000", 0, 99999999) === 1200000, parseIntIn("1200000", 0, 99999999));
+E("Parsing", "P-int", "10 digits still refused", Number.isNaN(parseIntIn("1234567890", 0, 9999999999)));
 
 /* ---------- serials ---------- */
 seed(); as("Suresh"); { const x = spec0(), p = m1().code;

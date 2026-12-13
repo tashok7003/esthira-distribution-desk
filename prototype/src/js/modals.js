@@ -67,7 +67,10 @@ const fail = m => { if (m === "x") return; clearFieldErrors(); const e = $("err"
     if (e) e.textContent = "1 field to fix."; }
   else if (e){ e.textContent = m; e.scrollIntoView({block:"nearest"}); } };
 document.addEventListener("input", ev => { if (ev.target.getAttribute && ev.target.getAttribute("aria-invalid") === "true"){ ev.target.removeAttribute("aria-invalid"); const p = $("ferr-" + ev.target.id); if (p) p.remove(); } });
-const ok = (res, after) => { if (typeof res === "string"){ fail(res); return false; } closeModal(); if (after) after(res); render(); return true; };
+/* the production app's actions return a Promise (one database call); the prototype's return at once. Same handling either way. */
+const ok = (res, after) => { if (res && typeof res.then === "function"){ const btns = [...document.querySelectorAll("#modal .foot .btn")]; btns.forEach(b => b.disabled = true);
+    return res.then(r => ok(r, after), e => { fail("Couldn't save: " + (e && e.message || "no connection") + ". Try again."); return false; }).finally(() => btns.forEach(b => b.disabled = false)); }
+  if (typeof res === "string"){ fail(res); return false; } closeModal(); if (after) after(res); render(); return true; };
 const val = id => ($(id) ? $(id).value : "").trim();
 const opt = (arr, sel, blank) => (blank ? `<option value="">${esc(blank)}</option>` : "") + arr.map(v => Array.isArray(v) ? `<option value="${esc(v[0])}" ${v[0] === sel ? "selected" : ""}>${esc(v[1])}</option>` : `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(v)}</option>`).join("");
 const TR_LAB = {"Porter":"Porter booking ID","Rapido":"Rapido booking ID","Own vehicle":"Vehicle number","Transporter / courier":"LR / AWB number","Retailer pickup":"Vehicle (optional)"};

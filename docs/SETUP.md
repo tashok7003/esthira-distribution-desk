@@ -33,6 +33,8 @@ The app signs people in with Google; only Gmail addresses the Admin added can ge
    - Authorised redirect URIs: add **both** callback URLs, copied from Supabase → Authentication → Sign In / Providers → Google in each project. They look like `https://<project-ref>.supabase.co/auth/v1/callback`.
 4. Save the **Client ID** and **Client secret**.
 5. In **each** Supabase project: Authentication → Providers → Google → enable, paste the Client ID and Client secret, save.
+6. In **each** Supabase project: Authentication → **URL Configuration**: Site URL = the `pages.dev` address; Redirect URLs: add `https://*.ecd.pages.dev/**` (branch previews) and the `pages.dev` address with `/**` (use your real Pages address if it isn't `ecd`).
+7. In each project: Settings → API Keys → copy the **Publishable key** (starts `sb_publishable_`). It is public by design (the database's own rules protect the data), so you may send these two to Claude. **Never** send the *secret* / `service_role` key.
 
 **→ tell Claude:** "Google sign-in is on in both projects". Don't send the ID or secret.
 
@@ -40,7 +42,7 @@ The app signs people in with Google; only Gmail addresses the Admin added can ge
 
 1. Sign up at cloudflare.com with the work account (Free plan).
 2. **Workers & Pages → Create → Pages → Connect to Git** → pick `esthira-distribution-desk`.
-   - Production branch: `main`. Build command: *(leave empty)*. Build output directory: `prototype/dist`.
+   - Production branch: `main`. Build command: *(leave empty)*. Build output directory: **`app/dist`** (the real app; the prototype is beside it at `/prototype.html`).
    - Project name: `ecd` → the site appears at `ecd.pages.dev` (or similar) once Claude has pushed.
 3. **Zero Trust** (free for up to 50 users) → pick a team name (e.g. `esthira`) → choose the Free plan.
 4. Zero Trust → **Access → Applications → Add an application → Self-hosted**:

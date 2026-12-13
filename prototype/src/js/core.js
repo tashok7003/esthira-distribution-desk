@@ -16,7 +16,7 @@ const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 let SEQ = 0; const seq = () => ++SEQ;
 // Strict input parsing (fixes QA-04/QA-18: no silent truncation, no exponent)
 const parseMoney = v => { v = String(v == null ? "" : v).trim().replace(/,/g, ""); return /^\d{1,9}(\.\d{1,2})?$/.test(v) ? r2(parseFloat(v)) : NaN; };
-const parseIntIn = (v, min, max) => { v = String(v == null ? "" : v).trim(); if (!/^\d{1,6}$/.test(v)) return NaN; const n = parseInt(v, 10); return n < min || n > max ? NaN : n; };
+const parseIntIn = (v, min, max) => { v = String(v == null ? "" : v).trim(); if (!/^\d{1,9}$/.test(v)) return NaN; /* 9 digits: a ₹10 L+ credit limit has 7 */ const n = parseInt(v, 10); return n < min || n > max ? NaN : n; };
 
 const ROLES = {admin:"Admin", saleshead:"Sales Head", sales:"Sales", assembly:"Assembly", logistics:"Logistics", finance:"Finance", viewer:"Management (view only)"};
 const PERMS = {
