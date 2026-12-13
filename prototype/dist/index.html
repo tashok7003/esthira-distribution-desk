@@ -1312,13 +1312,15 @@ const clsBadge = r => { const x = classOf(r); return `<span class="pill ${CLS[x.
    Holding: a cycle unsold at a store reaches a mark (15 / 30 / 45 days by default).
    From moveFrom (30) days it may be moved to another retailer whose order is short of that exact spec,
    but only to the order first in line (the same order fillGaps() would serve), so the queue stays fair.
-   Payment: due date = sale date + the retailer's terms (new retailers default to 7 days); an alert on the
-   due day and every payEvery (7) days after while unpaid. k = days from today (0 = today) for forecasts. */
-const ALERT_DEFAULTS = {holdMarks:[15, 30, 45], moveFrom:30, payEvery:7, owners:true, at:"09:30"};
+   Payment (Ashok, 13 Dec): due date = sale date + the retailer's terms (3 days for every retailer unless a
+   retailer has its own terms); the team gets an alert on the due day and every payEvery (1) day after while
+   unpaid; opted-in store owners only every ownerPayEvery (3) days. k = days from today (0 = today) for forecasts. */
+const ALERT_DEFAULTS = {holdMarks:[15, 30, 45], moveFrom:30, payEvery:1, ownerPayEvery:3, owners:true, at:"09:30"};
 const alertRules = () => S.settings.alerts || (S.settings.alerts = structuredClone(ALERT_DEFAULTS));
 const holdMarkOn = (u, k = 0) => { const a = aging(u); return a !== null && alertRules().holdMarks.includes(a + k) ? a + k : null; };
 const payMarkOn = (u, k = 0) => { if (u.status !== "sold" || u.due === null || unpaidOf(u) <= 0) return null; const past = Math.round(-u.due + k), ev = alertRules().payEvery;
   return past >= 0 && past % ev === 0 ? past : null; };
+const ownerPayDay = m => +m % (alertRules().ownerPayEvery || 3) === 0;
 const fifo = (a, b) => O(a.oid).date - O(b.oid).date || O(a.oid).created - O(b.oid).created || a.id.localeCompare(b.id);
 /* the order first in line for this exact spec at another retailer, with how many it still needs */
 function moveTarget(u){ const from = retOfUnit(u), l = linesOf(live).filter(x => sameSpec(x, u) && gapOf(x) > 0).sort(fifo)[0];
@@ -1355,19 +1357,19 @@ function seed(){
       {id:"m4", name:"E-Fold", code:"EVF", price:36000, active:true, colours:[col("White","#f4f4f4"),col("Black","#1d1f22")], specs:[[W,s7,Si],[N,NA,Si]]},
       {id:"m5", name:"E-Junior", code:"EVJ", price:22000, active:true, colours:[col("Blue","#2f6fd0"),col("Pink","#e07aa6")], specs:[[N,NA,Si]]}],
     retailers:[
-      {id:"r1", name:"Speedway Cycles", city:"Bengaluru", owner:"Mahesh K", wa:"+91 98450 11201", gstin:"29ABCPK1234D1Z5", sales:"u3", terms:15, holdDays:45, limit:1200000, onboarded:-700},
-      {id:"r2", name:"Green Wheels", city:"Bengaluru", owner:"Anita R", wa:"+91 99000 22302", gstin:"29AAKFG5521Q1Z2", sales:"u3", terms:15, holdDays:45, limit:900000, onboarded:-540},
-      {id:"r3", name:"Pedal Point", city:"Chennai", owner:"Senthil M", wa:"+91 94440 33403", gstin:"33AAJFP8812L1Z9", sales:"u4", terms:10, holdDays:45, limit:600000, onboarded:-480},
-      {id:"r4", name:"Ride Hub", city:"Hyderabad", owner:"Srinivas P", wa:"+91 90000 44504", gstin:"36AAHFR3320K1Z1", sales:"u5", terms:20, holdDays:30, limit:700000, onboarded:-420},
-      {id:"r5", name:"Cycle World", city:"Bengaluru", owner:"Farhan S", wa:"+91 97400 55605", gstin:"29AAEFC7781M1Z4", sales:"u3", terms:15, holdDays:45, limit:500000, onboarded:-390},
-      {id:"r6", name:"Urban Spokes", city:"Chennai", owner:"Karthik V", wa:"+91 95000 66706", gstin:"33AADFU2210P1Z6", sales:"u4", terms:10, holdDays:45, limit:400000, onboarded:-360},
-      {id:"r7", name:"Metro Bikes", city:"Hyderabad", owner:"Rahul T", wa:"+91 91000 77807", gstin:"36AAGFM9087B1Z3", sales:"u5", terms:7, holdDays:60, limit:300000, onboarded:-280},
-      {id:"r8", name:"Balaji Cycle Store", city:"Bengaluru", owner:"Venkatesh B", wa:"+91 98860 88908", gstin:"29AAIFB4410C1Z8", sales:"u3", terms:7, holdDays:45, limit:400000, onboarded:-240}].map(r => ({...r, active:true, optIn:true})),
+      {id:"r1", name:"Speedway Cycles", city:"Bengaluru", owner:"Mahesh K", wa:"+91 98450 11201", gstin:"29ABCPK1234D1Z5", sales:"u3", terms:3, holdDays:45, limit:1200000, onboarded:-700},
+      {id:"r2", name:"Green Wheels", city:"Bengaluru", owner:"Anita R", wa:"+91 99000 22302", gstin:"29AAKFG5521Q1Z2", sales:"u3", terms:3, holdDays:45, limit:900000, onboarded:-540},
+      {id:"r3", name:"Pedal Point", city:"Chennai", owner:"Senthil M", wa:"+91 94440 33403", gstin:"33AAJFP8812L1Z9", sales:"u4", terms:3, holdDays:45, limit:600000, onboarded:-480},
+      {id:"r4", name:"Ride Hub", city:"Hyderabad", owner:"Srinivas P", wa:"+91 90000 44504", gstin:"36AAHFR3320K1Z1", sales:"u5", terms:10, holdDays:30, limit:700000, onboarded:-420},
+      {id:"r5", name:"Cycle World", city:"Bengaluru", owner:"Farhan S", wa:"+91 97400 55605", gstin:"29AAEFC7781M1Z4", sales:"u3", terms:3, holdDays:45, limit:500000, onboarded:-390},
+      {id:"r6", name:"Urban Spokes", city:"Chennai", owner:"Karthik V", wa:"+91 95000 66706", gstin:"33AADFU2210P1Z6", sales:"u4", terms:3, holdDays:45, limit:400000, onboarded:-360},
+      {id:"r7", name:"Metro Bikes", city:"Hyderabad", owner:"Rahul T", wa:"+91 91000 77807", gstin:"36AAGFM9087B1Z3", sales:"u5", terms:3, holdDays:60, limit:300000, onboarded:-280},
+      {id:"r8", name:"Balaji Cycle Store", city:"Bengaluru", owner:"Venkatesh B", wa:"+91 98860 88908", gstin:"29AAIFB4410C1Z8", sales:"u3", terms:3, holdDays:45, limit:400000, onboarded:-240}].map(r => ({...r, active:true, optIn:true})),
     units:[], orders:[], deliveries:[], receipts:[], adjust:[], returns:[], returnRequests:[], changes:[], stockLog:[], visits:[],
     inbox:[], wa:[], activity:[], alertLog:[],
     next:{m1:401, m2:221, m3:131, m4:181, m5:151}, oN:120, dN:300, rN:500, invN:2101, cnN:41, chN:1, retN:1,
     settings:{
-      aging:{amber:15}, defaultHold:45, defaultTerms:7, alerts:{holdMarks:[15, 30, 45], moveFrom:30, payEvery:7, owners:true, at:"09:30"}, cashCap:200000, staleDays:7,
+      aging:{amber:15}, defaultHold:45, defaultTerms:3, alerts:{holdMarks:[15, 30, 45], moveFrom:30, payEvery:1, ownerPayEvery:3, owners:true, at:"09:30"}, cashCap:200000, staleDays:7,
       auto:{on:true, maxLate:15},
       cls:{high:12, low:6, goodLate:3, poorLate:15},
       wa:{countdown:["09:30","18:00"], eveningOnlyIfChanged:true, agingAt:"09:30", weekly:"Mon", quietFrom:21, quietTo:8, emailFallback:true,
@@ -1470,18 +1472,19 @@ function seed(){
 /* ops.js: every business action, validated; returns an error string or null */
 const OPS = {
   /* v4.3: stock and payment alert rules (Admin). Marks: 1-6 whole numbers, 1-365, rising. */
-  saveAlertRules(marks, moveFrom, payEvery, owners, defaultTerms, at){
+  saveAlertRules(marks, moveFrom, payEvery, owners, defaultTerms, at, ownerPayEvery = alertRules().ownerPayEvery || 3){
     if (guard("alerts")) return "x";
     const m = String(marks).split(/[,\s]+/).filter(Boolean).map(x => /^\d+$/.test(x) ? +x : NaN);
     if (!m.length || m.length > 6 || m.some(x => isNaN(x) || x < 1 || x > 365)) return "Holding marks: 1 to 6 whole numbers of days between 1 and 365, e.g. 15, 30, 45.";
     if (m.some((x, i) => i && x <= m[i - 1])) return "Put the holding marks in rising order without repeats, e.g. 15, 30, 45.";
     if (!Number.isInteger(moveFrom) || moveFrom < 1 || moveFrom > 365) return "Move from: a whole number of days between 1 and 365.";
     if (!Number.isInteger(payEvery) || payEvery < 1 || payEvery > 30) return "Payment reminders: every 1 to 30 days.";
+    if (!Number.isInteger(ownerPayEvery) || ownerPayEvery < 1 || ownerPayEvery > 30) return "Owner payment reminders: every 1 to 30 days.";
     if (!Number.isInteger(defaultTerms) || defaultTerms < 1 || defaultTerms > 90) return "Default payment terms: 1 to 90 days.";
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) return "Send time: HH:MM.";
     const h = parseInt(at, 10), wa = S.settings.wa; if (h >= wa.quietFrom || h < wa.quietTo) return `${at} is inside quiet hours (${wa.quietFrom}:00 - ${String(wa.quietTo).padStart(2, "0")}:00). Pick a daytime send time.`;
-    S.settings.alerts = {holdMarks:m, moveFrom, payEvery, owners:!!owners, at}; S.settings.defaultTerms = defaultTerms;
-    log(`${who()} set stock alerts at ${m.join(", ")} days, moves from ${moveFrom} d, payment reminders every ${payEvery} d, default terms ${defaultTerms} d`); return null; },
+    S.settings.alerts = {holdMarks:m, moveFrom, payEvery, ownerPayEvery, owners:!!owners, at}; S.settings.defaultTerms = defaultTerms;
+    log(`${who()} set stock alerts at ${m.join(", ")} days, moves from ${moveFrom} d, payment reminders every ${payEvery} d (owners every ${ownerPayEvery} d), default terms ${defaultTerms} d`); return null; },
   /* ---------- inventory ---------- */
   checkSerials(x, raw){ // split only on new lines, commas, semicolons; never on spaces (fixes QA-03)
     const items = raw.replace(/[\uFEFF\u200B]/g, "").split(/[\n,;]+/).map(v => v.trim()).filter(Boolean), m = M(x.mid), ok = [], bad = [];
@@ -1968,8 +1971,9 @@ function parseCsv(text){ return text.split(/\r?\n/).map(x => x.trim()).filter(Bo
 
 /* ---------- v4.3 stock and payment alerts on WhatsApp ----------
    One message per person per day (at alerts.at, 09:30): the retailer's salesperson and the Sales Head get
-   holding and payment alerts, Finance gets payment alerts, and each opted-in store owner gets a short note
-   about their own store. Nothing is sent twice (S.alertLog keyed by kind|serial|mark), quiet hours hold
+   holding and payment alerts, Finance gets payment alerts (every day from the due date until paid, all pending
+   payments in one message), and each opted-in store owner gets a short note about their own store
+   (payments every ownerPayEvery days). Nothing is sent twice (S.alertLog keyed by kind|serial|mark), quiet hours hold
    messages. Owner messages are business-initiated, so production sends them as approved utility templates. */
 const modelMix = us => Object.entries(Object.groupBy(us, u => M(u.mid).name + " " + u.colour)).map(([k, v]) => `${k} ×${v.length}`).join(", ");
 function holdLines(evs){ return Object.entries(Object.groupBy(evs, e => e.rid + "|" + e.mark + "|" + e.u.mid + "|" + e.u.colour)).map(([k, es]) => { const r = Rt(es[0].rid), m = es[0].mark, mv = es.find(e => e.move);
@@ -1985,7 +1989,7 @@ function alertTextFor(rec, k = 0, evs = alertEvents(k)){ const u = S.users.find(
   if (!hold.length && !pay.length) return "";
   return `Stock and payment alerts for ${u.name.split(" ")[0]}, ${fmtD(k)}:` + (hold.length ? "\n\n🕒 Holding\n" + holdLines(hold).join("\n") : "") + (pay.length ? "\n\n💰 Payment\n" + payLines(pay).join("\n") : ""); }
 /* what a store owner gets on day k (their own store only, no internal details) */
-function ownerTextFor(rid, k = 0, evs = alertEvents(k)){ const r = Rt(rid), mine = evs.filter(e => e.rid === rid); if (!mine.length) return "";
+function ownerTextFor(rid, k = 0, evs = alertEvents(k)){ const r = Rt(rid), mine = evs.filter(e => e.rid === rid && (e.kind !== "pay" || ownerPayDay(e.mark))); if (!mine.length) return "";
   const sp = userName(r.sales), hold = mine.filter(e => e.kind === "hold"), pay = mine.filter(e => e.kind === "pay");
   let t = `Hello ${r.owner.split(" ")[0]}, an update from eSthira Mobility for ${r.name}:`;
   Object.entries(Object.groupBy(hold, e => e.mark)).forEach(([m, es]) => { t += `\n• ${modelMix(es.map(e => e.u))} ${es.length === 1 ? "has" : "have"} been with you for ${m} days` + (+m >= holdOf(rid) ? `, which is your ${holdOf(rid)}-day holding period. ${sp} will talk to you about selling or taking ${es.length === 1 ? "it" : "them"} back.` : `. Your holding period is ${holdOf(rid)} days.`); });
@@ -2405,11 +2409,12 @@ function alertsCard(){ const ar = alertRules(), ed = can("alerts"), dis = ed ? "
     return [userName(r.sales), ...sh, ...(e.kind === "pay" ? S.users.filter(u => u.role === "finance" && u.active).map(u => u.name) : []), ...(ar.owners && r.optIn ? [r.owner + " (owner)"] : [])].filter((x, i, a) => x !== "-" && a.indexOf(x) === i).join(", "); };
   const fc = [1, 2, 3, 4, 5, 6, 7].flatMap(k => Object.values(Object.groupBy(alertEvents(k).filter(e => ed || Rt(e.rid).sales === S.me || role() !== "sales"), e => e.kind + e.rid)).map(es => ({k, es, marks:[...new Set(es.map(x => x.mark))].sort((a, b) => a - b)})));
   return `<div class="card" style="margin-top:14px"><h2>Stock and payment alerts</h2>
-  <p class="hint">One WhatsApp per person per day at ${esc(ar.at)}. <b>Holding:</b> when a cycle has been unsold at a store for ${ar.holdMarks.join(", ")} days; from ${ar.moveFrom} days it can be moved to another retailer whose order needs that exact model (the order first in line). <b>Payment:</b> on the due date (sale date + the retailer's terms) and every ${ar.payEvery} days after while unpaid. The retailer's salesperson and the Sales Head get both, Finance gets payment alerts${ar.owners ? ", and store owners who opted in get a note about their own store (sent as an approved WhatsApp utility template)" : ""}. Each alert is sent once. <b>Send-only:</b> the app does not read replies; replies come to the business WhatsApp and are answered by hand. No email fallback for these alerts: anyone not opted in is skipped (see the log).</p>
+  <p class="hint">One WhatsApp per person per day at ${esc(ar.at)}. <b>Holding:</b> when a cycle has been unsold at a store for ${ar.holdMarks.join(", ")} days; from ${ar.moveFrom} days it can be moved to another retailer whose order needs that exact model (the order first in line). <b>Payment:</b> from the due date (sale date + the retailer's terms, ${S.settings.defaultTerms || 3} days unless a retailer has its own) ${ar.payEvery === 1 ? "every day" : `every ${ar.payEvery} days`} until paid, with all of a person's pending payments in one message. The retailer's salesperson and the Sales Head get both, Finance gets payment alerts${ar.owners ? `, and store owners who opted in get a note about their own store (payments every ${ar.ownerPayEvery || 3} days; sent as an approved WhatsApp utility template)` : ""}. Each alert is sent once. <b>Send-only:</b> the app does not read replies; replies come to the business WhatsApp and are answered by hand. No email fallback for these alerts: anyone not opted in is skipped (see the log).</p>
   <div class="row3"><div><label for="al-m">Holding alerts at (days unsold)</label><input id="al-m" value="${ar.holdMarks.join(", ")}" ${dis}></div>
     <div><label for="al-mv">Can move to another retailer from (days)</label><input id="al-mv" inputmode="numeric" value="${ar.moveFrom}" ${dis}></div>
-    <div><label for="al-p">Payment reminder every (days after due)</label><input id="al-p" inputmode="numeric" value="${ar.payEvery}" ${dis}></div>
-    <div><label for="al-t">Default payment terms for new retailers (days)</label><input id="al-t" inputmode="numeric" value="${S.settings.defaultTerms || 7}" ${dis}></div>
+    <div><label for="al-p">Team payment reminder every (days)</label><input id="al-p" inputmode="numeric" value="${ar.payEvery}" ${dis}></div>
+    <div><label for="al-t">Payment terms after sale (days, default)</label><input id="al-t" inputmode="numeric" value="${S.settings.defaultTerms || 3}" ${dis}></div>
+    <div><label for="al-op">Owner payment reminder every (days)</label><input id="al-op" inputmode="numeric" value="${ar.ownerPayEvery || 3}" ${dis}></div>
     <div><label for="al-at">Send at</label><input id="al-at" type="time" value="${esc(ar.at)}" ${dis}></div></div>
   <label class="check" style="margin-top:12px"><input type="checkbox" id="al-o" ${ar.owners ? "checked" : ""} ${dis}> Also message store owners who have opted in</label>
   ${ed ? `<div class="actions" style="margin-top:12px"><button type="button" class="btn" data-action="saveAlertRules">Save alert rules</button><button type="button" class="btn" data-action="runAlerts" ${fresh.length ? "" : "disabled"} title="They go out by themselves at ${esc(ar.at)}; use this only if that run failed">Send today's alerts now</button></div>` : ""}
@@ -2633,7 +2638,7 @@ const MOD = {
     openModal(`<h2>Statement: ${esc(r.name)}</h2><p class="small muted">${esc(r.city)} · GSTIN ${esc(r.gstin)} · terms ${r.terms} days</p>${tbl(["Date","Document","Details","#Debit","#Credit","#Balance"], rows.map(x => `<tr><td>${fmtD(x.day)}</td><td class="small">${esc(x.doc)}</td><td class="small">${esc(x.what)}</td><td class="n">${x.debit ? rs(x.debit) : ""}</td><td class="n">${x.credit ? rs(x.credit) : ""}</td><td class="n">${rs(x.bal)}</td></tr>`).join(""), "No entries.")}
     <p class="small">Balance due ${rs(retBal(rid))} · overdue ${rs(overdueAmt(rid))} · unapplied credit ${rs(Math.max(0, unappliedOf(rid)))}</p>
     <div class="actions"><button type="button" class="btn primary" data-action="statementPdf" data-rid="${rid}">Download PDF</button><button type="button" class="btn" data-action="statementCsv" data-rid="${rid}">Download CSV</button></div>${foot(null)}`, true); },
-  retailer(id){ const r = id ? Rt(id) : {name:"", city:"", owner:"", wa:"", gstin:"", sales:"", terms:S.settings.defaultTerms || 7, limit:300000, holdDays:S.settings.defaultHold, optIn:false}; ctx.id = id || null;
+  retailer(id){ const r = id ? Rt(id) : {name:"", city:"", owner:"", wa:"", gstin:"", sales:"", terms:S.settings.defaultTerms || 3, limit:300000, holdDays:S.settings.defaultHold, optIn:false}; ctx.id = id || null;
     openModal(`<h2>${id ? "Edit" : "Add"} retailer</h2><div class="form"><div class="row"><div><label for="rt-nm">Name</label><input id="rt-nm" value="${esc(r.name)}"></div><div><label for="rt-ct">City</label><input id="rt-ct" value="${esc(r.city)}"></div></div>
     <div class="row"><div><label for="rt-ow">Owner / contact</label><input id="rt-ow" value="${esc(r.owner)}"></div><div><label for="rt-gs">GSTIN</label><input id="rt-gs" value="${esc(r.gstin)}" maxlength="15"></div></div>
     <div class="row"><div><label for="rt-wa">WhatsApp</label><input id="rt-wa" value="${esc(r.wa)}"></div><div><label for="rt-so">Sales owner</label><select id="rt-so">${opt(S.users.filter(u => ["sales","saleshead"].includes(u.role) && u.active).map(u => [u.id, u.name]), r.sales, "Choose")}</select></div></div>
@@ -2720,7 +2725,7 @@ const A = {
     <div class="picklist">${heldAt(rid).sort((a, b) => a.deliveredDay - b.deliveredDay).map(u => `<button type="button" class="pickrow" data-action="retGo" data-sn="${esc(u.serial)}"><span><span class="uid">${esc(u.serial)}</span> · ${esc(M(u.mid).name)} ${esc(u.colour)}</span><span class="muted small">${aging(u)} d</span></button>`).join("")}</div></div>${foot(null)}`); },
   retGo(e){ MOD.ret(e.dataset.sn); },
   moveBack(e){ MOD.ret(e.dataset.sn, {ono:e.dataset.ono, to:e.dataset.to}); },
-  saveAlertRules(){ const r = OPS.saveAlertRules(val("al-m"), parseIntIn(val("al-mv"), 1, 365), parseIntIn(val("al-p"), 1, 30), $("al-o").checked, parseIntIn(val("al-t"), 1, 90), val("al-at"));
+  saveAlertRules(){ const r = OPS.saveAlertRules(val("al-m"), parseIntIn(val("al-mv"), 1, 365), parseIntIn(val("al-p"), 1, 30), $("al-o").checked, parseIntIn(val("al-t"), 1, 90), val("al-at"), parseIntIn(val("al-op"), 1, 30));
     if (r === "x") return; if (r) return toast("Check the alert rules", r, "bad"); render(); toast("Alert rules saved", "They apply from the next daily run. New retailers start with the new default payment terms.", "good"); },
   runAlerts(){ if (guard("alerts")) return; const r = runAlerts(alertRules().at); render();
     toast(r.events ? `Alerts sent: ${r.sent} messages` : "Nothing new to send", r.events ? `${plural(r.events, "event")} today${r.failed ? `; ${r.failed} not sent (not opted in to WhatsApp)` : ""}${r.held ? `; ${r.held} held for quiet hours` : ""}. Each alert is sent once.` : "Today's alerts have already gone out.", r.events ? "good" : ""); },

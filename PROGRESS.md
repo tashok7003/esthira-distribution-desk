@@ -22,6 +22,7 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 **Gate to Phase 1:** both Supabase projects exist; a push shows the prototype on a Cloudflare link behind Cloudflare Access; Meta verification submitted.
 
 ## Log
+- 2026-12-13: Prototype v4.9: payment due 3 days after sale (per-retailer exceptions), team payment alerts daily until paid (one message per person), owners every 3 days. Reply forwarding (option 1) added to Phase 5; wacrm not adopted. All suites pass.
 - 2026-12-04: Repo created by Ashok; first commit pushed by Claude.
 - 2026-12-04: Phase 0 started. Repo prepared locally by Claude, waiting for the GitHub repo to push to. Prototype v4.8 = the design (PRD v2.7 §26). All prototype test suites pass from the repo layout.
 

@@ -142,8 +142,9 @@ function parseCsv(text){ return text.split(/\r?\n/).map(x => x.trim()).filter(Bo
 
 /* ---------- v4.3 stock and payment alerts on WhatsApp ----------
    One message per person per day (at alerts.at, 09:30): the retailer's salesperson and the Sales Head get
-   holding and payment alerts, Finance gets payment alerts, and each opted-in store owner gets a short note
-   about their own store. Nothing is sent twice (S.alertLog keyed by kind|serial|mark), quiet hours hold
+   holding and payment alerts, Finance gets payment alerts (every day from the due date until paid, all pending
+   payments in one message), and each opted-in store owner gets a short note about their own store
+   (payments every ownerPayEvery days). Nothing is sent twice (S.alertLog keyed by kind|serial|mark), quiet hours hold
    messages. Owner messages are business-initiated, so production sends them as approved utility templates. */
 const modelMix = us => Object.entries(Object.groupBy(us, u => M(u.mid).name + " " + u.colour)).map(([k, v]) => `${k} ×${v.length}`).join(", ");
 function holdLines(evs){ return Object.entries(Object.groupBy(evs, e => e.rid + "|" + e.mark + "|" + e.u.mid + "|" + e.u.colour)).map(([k, es]) => { const r = Rt(es[0].rid), m = es[0].mark, mv = es.find(e => e.move);
@@ -159,7 +160,7 @@ function alertTextFor(rec, k = 0, evs = alertEvents(k)){ const u = S.users.find(
   if (!hold.length && !pay.length) return "";
   return `Stock and payment alerts for ${u.name.split(" ")[0]}, ${fmtD(k)}:` + (hold.length ? "\n\n🕒 Holding\n" + holdLines(hold).join("\n") : "") + (pay.length ? "\n\n💰 Payment\n" + payLines(pay).join("\n") : ""); }
 /* what a store owner gets on day k (their own store only, no internal details) */
-function ownerTextFor(rid, k = 0, evs = alertEvents(k)){ const r = Rt(rid), mine = evs.filter(e => e.rid === rid); if (!mine.length) return "";
+function ownerTextFor(rid, k = 0, evs = alertEvents(k)){ const r = Rt(rid), mine = evs.filter(e => e.rid === rid && (e.kind !== "pay" || ownerPayDay(e.mark))); if (!mine.length) return "";
   const sp = userName(r.sales), hold = mine.filter(e => e.kind === "hold"), pay = mine.filter(e => e.kind === "pay");
   let t = `Hello ${r.owner.split(" ")[0]}, an update from eSthira Mobility for ${r.name}:`;
   Object.entries(Object.groupBy(hold, e => e.mark)).forEach(([m, es]) => { t += `\n• ${modelMix(es.map(e => e.u))} ${es.length === 1 ? "has" : "have"} been with you for ${m} days` + (+m >= holdOf(rid) ? `, which is your ${holdOf(rid)}-day holding period. ${sp} will talk to you about selling or taking ${es.length === 1 ? "it" : "them"} back.` : `. Your holding period is ${holdOf(rid)} days.`); });

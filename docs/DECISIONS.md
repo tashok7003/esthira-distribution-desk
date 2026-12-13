@@ -23,8 +23,10 @@ Where there's a default, Claude builds with it unless Ashok answers otherwise by
 | Date | Decision |
 |---|---|
 | 29 Nov | Consignment model; holding period per retailer (default 45 days); sales recorded when the store tells us and on store visits |
-| 29 Nov | Payment terms default 7 days for new retailers, editable per retailer; existing retailers keep their terms |
-| 29 Nov | Alerts at 15 / 30 / 45 days unsold; move suggestions from 30 days; payment alerts on the due date then every 7 days; one message per person per day; WhatsApp only, send-only |
+| 13 Dec | Payment due 3 days after the sale for every retailer; a few retailers may have their own terms (set per retailer, Finance approves). Replaces the 29 Nov 7-day default |
+| 13 Dec | Payment alerts: our team every day from the due date until paid, one WhatsApp per person listing all their pending payments; store owners every 3 days. Replaces "every 7 days" |
+| 13 Dec | Retailers' WhatsApp replies: forwarded to our inbox and to the store's salesperson, who answers from their own phone (option 1). wacrm reviewed, not adopted |
+| 29 Nov | Alerts at 15 / 30 / 45 days unsold; move suggestions from 30 days; payment alerts (see 13 Dec); one message per person per day; WhatsApp only, send-only |
 | 29 Nov | Retailers do not use the tool; owners only receive WhatsApp alerts if opted in |
 | 29 Nov | Free plans to start; upgrade on the measured triggers in PRD section 25 |
 | 29 Nov | Separate sign-in page, Google sign-in, no registration (Admin adds Gmail), stay signed in, profile page |

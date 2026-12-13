@@ -1,18 +1,19 @@
 /* ops.js: every business action, validated; returns an error string or null */
 const OPS = {
   /* v4.3: stock and payment alert rules (Admin). Marks: 1-6 whole numbers, 1-365, rising. */
-  saveAlertRules(marks, moveFrom, payEvery, owners, defaultTerms, at){
+  saveAlertRules(marks, moveFrom, payEvery, owners, defaultTerms, at, ownerPayEvery = alertRules().ownerPayEvery || 3){
     if (guard("alerts")) return "x";
     const m = String(marks).split(/[,\s]+/).filter(Boolean).map(x => /^\d+$/.test(x) ? +x : NaN);
     if (!m.length || m.length > 6 || m.some(x => isNaN(x) || x < 1 || x > 365)) return "Holding marks: 1 to 6 whole numbers of days between 1 and 365, e.g. 15, 30, 45.";
     if (m.some((x, i) => i && x <= m[i - 1])) return "Put the holding marks in rising order without repeats, e.g. 15, 30, 45.";
     if (!Number.isInteger(moveFrom) || moveFrom < 1 || moveFrom > 365) return "Move from: a whole number of days between 1 and 365.";
     if (!Number.isInteger(payEvery) || payEvery < 1 || payEvery > 30) return "Payment reminders: every 1 to 30 days.";
+    if (!Number.isInteger(ownerPayEvery) || ownerPayEvery < 1 || ownerPayEvery > 30) return "Owner payment reminders: every 1 to 30 days.";
     if (!Number.isInteger(defaultTerms) || defaultTerms < 1 || defaultTerms > 90) return "Default payment terms: 1 to 90 days.";
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) return "Send time: HH:MM.";
     const h = parseInt(at, 10), wa = S.settings.wa; if (h >= wa.quietFrom || h < wa.quietTo) return `${at} is inside quiet hours (${wa.quietFrom}:00 - ${String(wa.quietTo).padStart(2, "0")}:00). Pick a daytime send time.`;
-    S.settings.alerts = {holdMarks:m, moveFrom, payEvery, owners:!!owners, at}; S.settings.defaultTerms = defaultTerms;
-    log(`${who()} set stock alerts at ${m.join(", ")} days, moves from ${moveFrom} d, payment reminders every ${payEvery} d, default terms ${defaultTerms} d`); return null; },
+    S.settings.alerts = {holdMarks:m, moveFrom, payEvery, ownerPayEvery, owners:!!owners, at}; S.settings.defaultTerms = defaultTerms;
+    log(`${who()} set stock alerts at ${m.join(", ")} days, moves from ${moveFrom} d, payment reminders every ${payEvery} d (owners every ${ownerPayEvery} d), default terms ${defaultTerms} d`); return null; },
   /* ---------- inventory ---------- */
   checkSerials(x, raw){ // split only on new lines, commas, semicolons; never on spaces (fixes QA-03)
     const items = raw.replace(/[\uFEFF\u200B]/g, "").split(/[\n,;]+/).map(v => v.trim()).filter(Boolean), m = M(x.mid), ok = [], bad = [];

@@ -203,13 +203,15 @@ const clsBadge = r => { const x = classOf(r); return `<span class="pill ${CLS[x.
    Holding: a cycle unsold at a store reaches a mark (15 / 30 / 45 days by default).
    From moveFrom (30) days it may be moved to another retailer whose order is short of that exact spec,
    but only to the order first in line (the same order fillGaps() would serve), so the queue stays fair.
-   Payment: due date = sale date + the retailer's terms (new retailers default to 7 days); an alert on the
-   due day and every payEvery (7) days after while unpaid. k = days from today (0 = today) for forecasts. */
-const ALERT_DEFAULTS = {holdMarks:[15, 30, 45], moveFrom:30, payEvery:7, owners:true, at:"09:30"};
+   Payment (Ashok, 13 Dec): due date = sale date + the retailer's terms (3 days for every retailer unless a
+   retailer has its own terms); the team gets an alert on the due day and every payEvery (1) day after while
+   unpaid; opted-in store owners only every ownerPayEvery (3) days. k = days from today (0 = today) for forecasts. */
+const ALERT_DEFAULTS = {holdMarks:[15, 30, 45], moveFrom:30, payEvery:1, ownerPayEvery:3, owners:true, at:"09:30"};
 const alertRules = () => S.settings.alerts || (S.settings.alerts = structuredClone(ALERT_DEFAULTS));
 const holdMarkOn = (u, k = 0) => { const a = aging(u); return a !== null && alertRules().holdMarks.includes(a + k) ? a + k : null; };
 const payMarkOn = (u, k = 0) => { if (u.status !== "sold" || u.due === null || unpaidOf(u) <= 0) return null; const past = Math.round(-u.due + k), ev = alertRules().payEvery;
   return past >= 0 && past % ev === 0 ? past : null; };
+const ownerPayDay = m => +m % (alertRules().ownerPayEvery || 3) === 0;
 const fifo = (a, b) => O(a.oid).date - O(b.oid).date || O(a.oid).created - O(b.oid).created || a.id.localeCompare(b.id);
 /* the order first in line for this exact spec at another retailer, with how many it still needs */
 function moveTarget(u){ const from = retOfUnit(u), l = linesOf(live).filter(x => sameSpec(x, u) && gapOf(x) > 0).sort(fifo)[0];
