@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Check the secrets are set
         env: { DB: "${{ secrets.PROD_DB_URL }}", PASS: "${{ secrets.BACKUP_PASSPHRASE }}", K: "${{ secrets.R2_ACCESS_KEY_ID }}" }
-        run: '[ -n "$DB" ] && [ -n "$PASS" ] && [ -n "$K" ] || { echo "::error::Set PROD_DB_URL, BACKUP_PASSPHRASE and the R2 secrets (docs/SETUP.md §6)"; exit 1; }'
+        run: '[ -n "$DB" ] && [ -n "$PASS" ] && [ -n "$K" ] || { echo "::error::Set PROD_DB_URL, BACKUP_PASSPHRASE and the R2 secrets (docs/SETUP.md §7)"; exit 1; }'
       - name: Dump, compress, encrypt
         env:
           PROD_DB_URL: ${{ secrets.PROD_DB_URL }}

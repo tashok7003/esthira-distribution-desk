@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the secrets are set
         env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" }
-        run: '[ -n "$T" ] && [ -n "$A" ] || { echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/SETUP.md §6)"; exit 1; }'
+        run: '[ -n "$T" ] && [ -n "$A" ] || { echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/SETUP.md §7)"; exit 1; }'
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
