@@ -37,4 +37,4 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 | WhatsApp Business Account ID | 1168356229062692 |
 | Supabase staging ref | pkluzbafskzkkbefapyg (https://pkluzbafskzkkbefapyg.supabase.co) |
 | Supabase prod ref | bsjjvmqhvkwhuvzmxbjd (https://bsjjvmqhvkwhuvzmxbjd.supabase.co) |
-| Cloudflare Pages address | (to send) |
+| Site (Cloudflare Worker) | https://esthira-distribution-desk.ashokdevamani7003.workers.dev (production); previews: https://<branch>-esthira-distribution-desk.ashokdevamani7003.workers.dev |
