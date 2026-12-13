@@ -13,7 +13,7 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 | WhatsApp template drafts `docs/whatsapp-templates.md` | Claude | Done 4 Dec (Ashok to approve wording) |
 | Decisions list `docs/DECISIONS.md` | Claude | Done 4 Dec (answers pending) |
 | Create the private GitHub repo and connect it to the Claude chat | Ashok | Done 4 Dec (`tashok7003/esthira-distribution-desk`) |
-| Accounts (Supabase ×2, Cloudflare, Google Cloud, Meta, Sentry, uptime) — `docs/SETUP.md` | Ashok | To do |
+| Accounts (Supabase ×2, Cloudflare, Google Cloud, Meta, Sentry, uptime) — `docs/SETUP.md` | Ashok | Supabase ×2 done 13 Dec; rest to do |
 | Meta business verification (ESTHIRA MOBILITY PRIVATE LIMITED) | Ashok | Done 4 Dec: verification successful |
 | Meta app with WhatsApp, business phone number + display name, payment method in WhatsApp Manager | Ashok | To do |
 | Week-1 decisions (due 4 Dec) | Ashok | To do |
@@ -34,5 +34,5 @@ Roadmap (dates, phases, gates): the "E-Cycle Distribution Desk: Build Roadmap" d
 | WhatsApp phone number ID | 1507591012435798 |
 | WhatsApp Business Account ID | 1168356229062692 |
 | Supabase staging ref | pkluzbafskzkkbefapyg (https://pkluzbafskzkkbefapyg.supabase.co) |
-| Supabase prod ref | (to send) |
+| Supabase prod ref | bsjjvmqhvkwhuvzmxbjd (https://bsjjvmqhvkwhuvzmxbjd.supabase.co) |
 | Cloudflare Pages address | (to send) |
