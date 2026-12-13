@@ -7,3 +7,6 @@ preview_urls = true
 
 [assets]
 directory = "./prototype/dist"
+
+# required by `wrangler preview` (branch preview builds); empty on purpose
+[previews]
