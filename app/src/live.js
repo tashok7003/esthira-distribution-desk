@@ -13,7 +13,7 @@ const LIVE = {
     production: {url: "https://bsjjvmqhvkwhuvzmxbjd.supabase.co", key: "sb_publishable_It_fQhcCLcqD5h7whVp6Vw_UyQgJUYO"}
   },
   // the production address is set when Cloudflare Pages exists; every other address (previews, branches) uses staging
-  prodHosts: ["ecd.pages.dev"],
+  prodHosts: ["esthira-distribution-desk.ashokdevamani7003.workers.dev"],
   sb: null, busy: false, uuid: {}
 };
 const NOT_YET = "This part isn't connected to the database yet. It arrives in a later build phase; nothing was saved.";

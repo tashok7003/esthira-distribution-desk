@@ -5,7 +5,7 @@ project_id = "esthira-distribution-desk"
 major_version = 17
 
 [auth]
-site_url = "https://ecd.pages.dev"
+site_url = "https://esthira-distribution-desk.ashokdevamani7003.workers.dev"
 # Google is the only way in; turned on in each project's dashboard (docs/SETUP.md §3)
 enable_signup = true
 
