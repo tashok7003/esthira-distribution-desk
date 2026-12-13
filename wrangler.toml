@@ -2,9 +2,8 @@
 # main serves the prototype until Phase 1 is approved and merged; the phase-1-foundation branch serves the real app (app/dist).
 name = "esthira-distribution-desk"
 compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = true
 
 [assets]
 directory = "./app/dist"
-
-workers_dev = true
-preview_urls = true
