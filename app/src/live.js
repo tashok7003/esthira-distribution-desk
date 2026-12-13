@@ -9,8 +9,8 @@
    =================================================================== */
 const LIVE = {
   envs: {
-    staging:    {url: "https://pkluzbafskzkkbefapyg.supabase.co", key: "__STAGING_PUBLISHABLE_KEY__"},
-    production: {url: "https://bsjjvmqhvkwhuvzmxbjd.supabase.co", key: "__PRODUCTION_PUBLISHABLE_KEY__"}
+    staging:    {url: "https://pkluzbafskzkkbefapyg.supabase.co", key: "sb_publishable_9Wfle8IhYPfUVQTJ4cQ1bg_dj6-e7L3"},
+    production: {url: "https://bsjjvmqhvkwhuvzmxbjd.supabase.co", key: "sb_publishable_It_fQhcCLcqD5h7whVp6Vw_UyQgJUYO"}
   },
   // the production address is set when Cloudflare Pages exists; every other address (previews, branches) uses staging
   prodHosts: ["ecd.pages.dev"],
