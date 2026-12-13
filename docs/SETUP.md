@@ -80,3 +80,41 @@ See `docs/DECISIONS.md`. The four marked **4 Dec** block Phase 1.
 ## Send the data templates
 
 Send `data-templates/team.csv` and `catalog.csv` to whoever holds that information. Both are needed by **11 Dec**. The other four are due **20 Jan** (see `data-templates/README.md`).
+
+---
+
+## 7. Phase 1: connect GitHub to Supabase, Cloudflare and the backup store (about 45 min)
+
+Do this after §2 (Supabase) and §4 (Cloudflare). Everything below is pasted into **GitHub**, never into the chat. GitHub keeps secrets hidden; Claude's code only reads them by name.
+
+### 7a. Two GitHub environments
+GitHub → the repo → **Settings → Environments** → create **`staging`** and **`production`**. On `production`, tick **Required reviewers** and add yourself (so nothing reaches production without your click).
+
+| Where | Name | Kind | Value (where to find it) |
+|---|---|---|---|
+| Repo → Settings → Secrets and variables → Actions → **Secrets** | `SUPABASE_ACCESS_TOKEN` | secret | the `github-actions` token from §2 step 5 |
+| Environment **staging** | `SUPABASE_PROJECT_REF` | **variable** | the `ecd-staging` project ref |
+| Environment **staging** | `SUPABASE_DB_PASSWORD` | secret | the `ecd-staging` database password |
+| Environment **production** | `SUPABASE_PROJECT_REF` | **variable** | the `ecd-prod` project ref |
+| Environment **production** | `SUPABASE_DB_PASSWORD` | secret | the `ecd-prod` database password |
+| Environment **production** | `PROD_DB_URL` | secret | `ecd-prod` → **Connect** → **Session pooler** URI (port 5432), with the password filled in. Not the "Direct connection" one: GitHub can't reach it |
+| Environment **production** | `BACKUP_PASSPHRASE` | secret | make a long random phrase and **also keep it in your password manager**: without it no backup can be opened |
+| Environment **production** | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secrets | from 7b |
+| Environment **production** | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secrets | from 7c |
+
+### 7b. Backup store (Cloudflare R2, free up to 10 GB)
+1. Cloudflare → **R2** → enable it (free plan; it asks for a card but charges nothing within the free amount) → **Create bucket** `ecd-backups`, location *Asia-Pacific*.
+2. R2 → **Manage API tokens** → *Create API token* → permission **Object Read & Write**, only bucket `ecd-backups`. Copy the **Access Key ID**, **Secret Access Key** and your **Account ID** into the GitHub secrets above.
+
+### 7c. Heartbeat Worker (keeps the free database awake)
+1. Cloudflare → My Profile → **API Tokens** → *Create token* → template **Edit Cloudflare Workers** → your account → create. Put it in `CLOUDFLARE_API_TOKEN`; the Account ID (right side of the Cloudflare home page) in `CLOUDFLARE_ACCOUNT_ID`.
+2. After Claude's Phase 1 work is merged, the Worker deploys itself. Then: Workers & Pages → **ecd-heartbeat** → Settings → **Variables and Secrets** → add, as *Secret*: `SUPABASE_URL_STAGING`, `SUPABASE_SERVICE_KEY_STAGING`, `SUPABASE_URL_PROD`, `SUPABASE_SERVICE_KEY_PROD` (each project → Settings → API: the Project URL and the **service_role** key).
+
+### 7d. The first Admin (you), once
+When the staging database has been set up by the workflow (GitHub → Actions → *database* shows green), open `ecd-staging` → **SQL Editor** and run, with your own Gmail:
+```sql
+select public.bootstrap_admin('your.name@gmail.com', 'Ashok T');
+```
+It works only while there is no Admin; everyone else is added from the app's Admin screen. Do the same in `ecd-prod` before go-live.
+
+**→ tell Claude:** "secrets are in" (no values). Claude then checks the workflow runs.

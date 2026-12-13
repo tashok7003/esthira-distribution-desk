@@ -1,0 +1,15 @@
+# Supabase CLI settings. Only the migrations in supabase/migrations are deployed (by .github/workflows/database.yml).
+project_id = "esthira-distribution-desk"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "https://ecd.pages.dev"
+# Google is the only way in; turned on in each project's dashboard (docs/SETUP.md §3)
+enable_signup = true
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"

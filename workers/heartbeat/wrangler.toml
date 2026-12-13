@@ -1,0 +1,8 @@
+name = "ecd-heartbeat"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# 00:35 UTC = 06:05 IST, daily
+crons = ["35 0 * * *"]

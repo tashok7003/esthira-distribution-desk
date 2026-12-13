@@ -1,0 +1,85 @@
+# Nightly encrypted backup of the production database to Cloudflare R2 (the free Supabase plan has none),
+# and a monthly test restore into a throwaway Postgres. PRD v2.7 §25 (REQ-ARC), CLAUDE.md §17.
+# Keeps 30 daily copies and 12 monthly copies (the 1st of each month).
+name: backup
+
+on:
+  schedule:
+    - cron: "30 19 * * *"   # 19:30 UTC = 01:00 IST, nightly
+    - cron: "0 3 2 * *"     # 03:00 UTC on the 2nd = monthly test restore
+  workflow_dispatch:
+    inputs:
+      job:
+        type: choice
+        options: [backup, restore-test]
+        default: backup
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  R2: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  BUCKET: ${{ vars.R2_BUCKET || 'ecd-backups' }}
+
+jobs:
+  backup:
+    if: github.event.schedule == '30 19 * * *' || inputs.job == 'backup'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check the secrets are set
+        env: { DB: "${{ secrets.PROD_DB_URL }}", PASS: "${{ secrets.BACKUP_PASSPHRASE }}", K: "${{ secrets.R2_ACCESS_KEY_ID }}" }
+        run: '[ -n "$DB" ] && [ -n "$PASS" ] && [ -n "$K" ] || { echo "::error::Set PROD_DB_URL, BACKUP_PASSPHRASE and the R2 secrets (docs/SETUP.md §6)"; exit 1; }'
+      - name: Dump, compress, encrypt
+        env:
+          PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          day=$(TZ=Asia/Kolkata date +%F)
+          docker run --rm postgres:17 pg_dump "$PROD_DB_URL" --schema=public --schema=app --no-owner --no-privileges --format=custom \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_PASSPHRASE" -o "ecd-$day.dump.gpg"
+          size=$(stat -c %s "ecd-$day.dump.gpg"); [ "$size" -gt 1000 ] || { echo "::error::Backup is only $size bytes"; exit 1; }
+          echo "DAY=$day" >> "$GITHUB_ENV"
+      - name: Upload; keep 30 daily and 12 monthly
+        run: |
+          set -euo pipefail
+          aws s3 cp "ecd-$DAY.dump.gpg" "s3://$BUCKET/daily/" --endpoint-url "$R2"
+          if [ "$(TZ=Asia/Kolkata date +%d)" = "01" ]; then aws s3 cp "ecd-$DAY.dump.gpg" "s3://$BUCKET/monthly/" --endpoint-url "$R2"; fi
+          for dir in daily:30 monthly:12; do
+            p=${dir%%:*}; keep=${dir##*:}
+            aws s3 ls "s3://$BUCKET/$p/" --endpoint-url "$R2" | awk '{print $4}' | sort | head -n -"$keep" \
+              | while read -r f; do [ -n "$f" ] && aws s3 rm "s3://$BUCKET/$p/$f" --endpoint-url "$R2"; done
+          done
+          echo "Backup ecd-$DAY.dump.gpg uploaded"
+
+  restore-test:
+    if: github.event.schedule == '0 3 2 * *' || inputs.job == 'restore-test'
+    runs-on: ubuntu-latest
+    environment: production
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore last night's backup into a throwaway database and count the rows
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          f=$(aws s3 ls "s3://$BUCKET/daily/" --endpoint-url "$R2" | awk '{print $4}' | sort | tail -1)
+          [ -n "$f" ] || { echo "::error::No backup found"; exit 1; }
+          aws s3 cp "s3://$BUCKET/daily/$f" . --endpoint-url "$R2"
+          gpg --batch --passphrase "$BACKUP_PASSPHRASE" -d "$f" > restore.dump
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f db/test/supabase_stub.sql
+          docker run --rm -v "$PWD:/w" postgres:17 sh -c "pg_restore -l /w/restore.dump | grep -v ' SCHEMA - public ' > /w/restore.list"
+          docker run --rm --network host -e PGPASSWORD -v "$PWD:/w" postgres:17 pg_restore -e -L /w/restore.list -h localhost -U postgres -d postgres --no-owner /w/restore.dump
+          psql -h localhost -U postgres -c "select (select count(*) from public.app_users) users, (select count(*) from public.retailers) retailers, (select count(*) from public.activity) activity"
+          echo "Restore of $f worked"

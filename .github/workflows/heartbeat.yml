@@ -1,0 +1,26 @@
+# Deploys the heartbeat Worker (workers/heartbeat) to Cloudflare when it changes on main.
+name: heartbeat-worker
+
+on:
+  push:
+    branches: [main]
+    paths: ["workers/heartbeat/**", ".github/workflows/heartbeat.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secrets are set
+        env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" }
+        run: '[ -n "$T" ] && [ -n "$A" ] || { echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/SETUP.md §6)"; exit 1; }'
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/heartbeat
