@@ -1,7 +1,10 @@
 # Cloudflare Workers (static assets): what the site serves. Deployed by Cloudflare's Git integration on every push.
 # main serves the prototype until Phase 1 is approved and merged; the phase-1-foundation branch serves the real app (app/dist).
-name = "ecd"
+name = "esthira-distribution-desk"
 compatibility_date = "2026-12-01"
 
 [assets]
 directory = "./app/dist"
+
+workers_dev = true
+preview_urls = true
